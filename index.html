@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chunk Study — 통합본</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ══════════════════════════════════════
+       VARIABLES  — Modern High-Contrast Dark
+    ══════════════════════════════════════ */
+    :root {
+      /* ── Backgrounds (true dark, clear hierarchy) */
+      --bg:           #0a0a0c;
+      --surface:      #131316;
+      --surface2:     #1a1a1f;
+      --surface3:     #222228;
+      --border:       #2e2e38;
+      --border-light: #3e3e4c;
+
+      /* ── Accent: crisp amber — high contrast on dark */
+      --accent:       #f9c23c;
+      --accent-dim:   rgba(249,194,60,0.15);
+      --accent-glow:  rgba(249,194,60,0.40);
+      --accent-text:  #0a0a0c;   /* text ON accent bg */
+
+      /* ── English chunk: vivid coral */
+      --red:          #ff6b81;
+      --red-bright:   #ff8fa3;
+      --red-dim:      rgba(255,107,129,0.12);
+      --red-active:   #ff4d67;   /* active/selected state */
+
+      /* ── Korean meaning: sky blue — cool, readable */
+      --blue-k:       #60b8f5;
+      --blue-k-dim:   rgba(96,184,245,0.10);
+
+      /* ── Key Points: mint green — distinct from others */
+      --mint:         #3ecfae;
+      --mint-dim:     rgba(62,207,174,0.12);
+      --mint-border:  rgba(62,207,174,0.28);
+      --mint-bright:  #5ddfc0;
+
+      /* ── Text */
+      --text:         #c8c8d8;
+      --text-muted:   #5a5a70;
+      --text-bright:  #f2f2f8;
+
+      /* ── 선택 상태: 어두운 남색 배경 */
+      --active-bg:    #1a2340;
+
+      --sidebar-w:    230px;
+      --topbar-h:     48px;
+      --bottomnav-h:  56px;
+    }
+
+    /* ══════════════════════════════════════
+       RESET & BASE
+    ══════════════════════════════════════ */
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 4px; }
+
+    /* ══════════════════════════════════════
+       OVERLAY (mobile sidebar backdrop)
+    ══════════════════════════════════════ */
+    #sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      z-index: 150;
+    }
+    #sidebar-overlay.on { display: block; }
+
+    /* ══════════════════════════════════════
+       SIDEBAR  — always fixed, slides on mobile
+    ══════════════════════════════════════ */
+    #sidebar {
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      z-index: 200;
+      /* transition always present — needed for mobile slide */
+      transition: transform 0.28s cubic-bezier(.4,0,.2,1);
+    }
+
+    .sidebar-header {
+      padding: 20px 16px 14px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .sidebar-logo {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.8rem; font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.1em; text-transform: uppercase;
+    }
+    .sidebar-sub { font-size: 0.66rem; color: var(--text-muted); margin-top: 3px; }
+
+    .group-label {
+      padding: 12px 16px 4px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.58rem; font-weight: 700;
+      letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      margin-top: 4px;
+    }
+
+    .tab-btn {
+      width: 100%; background: none; border: none; cursor: pointer;
+      padding: 7px 14px; text-align: left;
+      display: flex; align-items: flex-start; gap: 8px;
+      border-left: 3px solid transparent;
+      transition: background 0.15s;
+    }
+    .tab-btn:hover  { background: var(--surface2); }
+    .tab-btn.active { background: var(--accent-dim); border-left-color: var(--accent); }
+
+    .tab-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.58rem; color: var(--text-muted);
+      min-width: 28px; text-align: right; flex-shrink: 0; padding-top: 1px;
+    }
+    .tab-btn.active .tab-num { color: var(--accent); font-weight: 700; }
+
+    .tab-label {
+      font-size: 0.7rem; color: var(--text-muted); line-height: 1.35;
+      transition: color 0.15s;
+    }
+    .tab-btn:hover  .tab-label,
+    .tab-btn.active .tab-label { color: var(--text-bright); }
+
+    .tab-range {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.58rem; color: var(--text-muted); margin-top: 2px;
+    }
+
+    /* ══════════════════════════════════════
+       HAMBURGER BUTTON
+    ══════════════════════════════════════ */
+    #menu-toggle {
+      display: none;          /* shown only on mobile via media query */
+      background: none; border: none; cursor: pointer;
+      padding: 6px; color: var(--text-bright); flex-shrink: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ══════════════════════════════════════
+       MAIN LAYOUT
+    ══════════════════════════════════════ */
+    #main {
+      margin-left: var(--sidebar-w);
+      display: flex; flex-direction: column; min-height: 100vh;
+    }
+
+    /* ── TOP BAR ── */
+    .top-bar {
+      position: sticky; top: 0; z-index: 100;
+      height: var(--topbar-h);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .top-bar h1 {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem; font-weight: 600; color: var(--text-bright);
+      flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .source-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      background: var(--mint-dim); color: var(--mint);
+      padding: 3px 10px; border-radius: 20px;
+      border: 1px solid var(--mint-border);
+      white-space: nowrap; flex-shrink: 0;
+    }
+
+    /* ── PASSAGE ── */
+    .passage-box {
+      margin: 16px 24px 4px;
+      background: var(--surface2);
+      border: 1px solid var(--border); border-left: 3px solid var(--accent-glow);
+      border-radius: 8px; padding: 14px 16px;
+      font-size: 0.81rem; line-height: 1.9; color: #8888a8; font-style: italic;
+      position: relative; display: none;
+    }
+    .passage-box.visible { display: block; }
+    .passage-box::before {
+      content: 'PASSAGE';
+      position: absolute; top: -9px; left: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.56rem; font-style: normal; color: var(--text-muted);
+      background: var(--surface2); padding: 0 6px; letter-spacing: 0.12em;
+    }
+
+    /* ── CONTENT ── */
+    .content-area { padding: 6px 24px 64px; }
+    .tab-panel { display: none; }
+    .tab-panel.visible { display: block; }
+
+    /* ══════════════════════════════════════
+       TABLE  — desktop default
+    ══════════════════════════════════════ */
+    table {
+      width: 100%; border-collapse: collapse;
+      background: var(--surface);
+      border-radius: 8px; overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    thead tr { background: var(--surface3); }
+    th {
+      padding: 10px 12px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.6rem; font-weight: 700;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--text-muted); text-align: left;
+      border-bottom: 1px solid var(--border-light);
+    }
+    td {
+      padding: 9px 12px;
+      border-bottom: 1px solid rgba(50,50,60,0.6);
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr.sentence-start td {
+      border-top: 1px solid rgba(96,184,245,0.2);
+      padding-top: 11px;
+    }
+
+    /* ── ACTIVE ROW ── */
+    tr.active-row {
+      /* 어두운 남색 배경 — 노란/흰 충돌 완전 제거 */
+      background: #1a2340 !important;
+      box-shadow: inset 4px 0 0 var(--accent);
+      outline: 1px solid rgba(249,194,60,0.45);
+    }
+    /* No: 앰버, ID: 앰버 dim */
+    tr.active-row .no-cell  { color: var(--accent) !important; font-weight: 700; }
+    tr.active-row .id-cell  { color: rgba(249,194,60,0.6) !important; }
+    /* English: 코랄 레드 — 어두운 배경 위에서 선명 */
+    tr.active-row .chunk-text { color: #ff8fa3 !important; }
+    /* Korean: 하늘색 */
+    tr.active-row .meaning  { color: #7dd4f8 !important; font-weight: 500; }
+    /* Key Points: 민트 */
+    tr.active-row .vocab-word {
+      background: rgba(62,207,174,0.18) !important;
+      color: #5ddfc0 !important;
+      border-color: rgba(62,207,174,0.5) !important;
+    }
+
+    /* ── CELLS ── */
+    .no-cell {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.66rem; color: var(--text-muted);
+      width: 5%; text-align: center; white-space: nowrap;
+    }
+    .id-cell {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.63rem; color: var(--text-muted); width: 5%;
+    }
+    .chunk-cell { width: 32%; }
+    .chunk-text {
+      display: flex; align-items: center; gap: 7px; cursor: pointer;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 0.94rem; font-weight: 600; color: var(--red);
+      transition: color 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .chunk-text:hover { color: var(--red-bright); }
+
+    .audio-btn {
+      background: var(--red-dim);
+      border: 1px solid rgba(255,107,129,0.25);
+      color: var(--red); border-radius: 4px;
+      padding: 2px 7px; font-size: 0.64rem; cursor: pointer;
+      transition: all 0.15s; flex-shrink: 0; line-height: 1.5;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .audio-btn:hover { background: rgba(255,107,129,0.22); color: var(--red-bright); }
+
+    /* Korean meaning — sky blue, clearly distinct from English */
+    .meaning { font-size: 0.82rem; color: var(--blue-k); width: 27%; }
+    .vocab-col { width: 31%; }
+
+    /* Key Points — mint green pills */
+    .vocab-item { display: inline; font-size: 0; line-height: 0; }
+    .vocab-word {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem; color: var(--mint);
+      background: var(--mint-dim);
+      border: 1px solid var(--mint-border);
+      padding: 2px 7px; border-radius: 4px; cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.1s;
+      margin: 2px 3px 2px 0; line-height: 1.55; user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .vocab-word:hover  {
+      background: rgba(62,207,174,0.22);
+      color: var(--mint-bright);
+      border-color: rgba(62,207,174,0.45);
+    }
+    .vocab-word:active { transform: scale(0.94); }
+    .vocab-word.speaking {
+      background: rgba(249,194,60,0.20) !important;
+      color: var(--accent) !important;
+      border-color: var(--accent-glow) !important;
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+    .vocab-sep {
+      display: inline-block; font-size: 0.6rem; color: var(--text-muted);
+      padding: 0 2px; line-height: 1.55;
+    }
+    .empty-vocab {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.66rem; color: var(--text-muted);
+    }
+
+    .panel-footer {
+      margin-top: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6rem; color: var(--text-muted); text-align: right;
+    }
+
+    /* ══════════════════════════════════════
+       BOTTOM NAV  — hidden by default, shown on mobile
+    ══════════════════════════════════════ */
+    #bottom-nav {
+      display: none;   /* override in mobile media query */
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: var(--bottomnav-h);
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      z-index: 120;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+    }
+    #bottom-nav::-webkit-scrollbar { display: none; }
+    #bottom-nav-inner {
+      display: flex; height: 100%;
+      min-width: max-content;
+    }
+
+    .bottom-tab {
+      flex-shrink: 0; min-width: 64px;
+      background: none; border: none; cursor: pointer;
+      padding: 6px 12px;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 1px;
+      border-top: 2px solid transparent;
+      transition: background 0.15s, border-color 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .bottom-tab.active {
+      border-top-color: var(--accent);
+      background: var(--accent-dim);
+    }
+    .bt-range {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.55rem; color: var(--accent); white-space: nowrap;
+    }
+    .bt-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6rem; color: var(--text-muted); white-space: nowrap;
+    }
+    .bottom-tab.active .bt-label { color: var(--text-bright); }
+
+    /* ══════════════════════════════════════
+       RESPONSIVE — tablet  ≤900px
+    ══════════════════════════════════════ */
+    @media screen and (max-width: 900px) {
+      /* sidebar hidden off-screen; slides in when .open */
+      #sidebar {
+        transform: translateX(-100%);
+      }
+      #sidebar.open {
+        transform: translateX(0);
+      }
+
+      /* main takes full width */
+      #main { margin-left: 0; }
+
+      /* show hamburger */
+      #menu-toggle { display: flex; align-items: center; justify-content: center; }
+
+      .top-bar { padding: 0 16px; }
+      .passage-box  { margin: 12px 14px 4px; padding: 12px 14px; font-size: 0.79rem; }
+      .content-area { padding: 4px 14px 20px; }
+
+      /* hide Key Points col on tablet table view */
+      th:nth-child(5), td.vocab-col { display: none; }
+
+      /* rebalance remaining cols */
+      .no-cell    { width: 6%;  }
+      .id-cell    { width: 7%;  }
+      .chunk-cell { width: 46%; }
+      .meaning    { width: 41%; }
+    }
+
+    /* ══════════════════════════════════════
+       RESPONSIVE — mobile  ≤600px
+    ══════════════════════════════════════ */
+    @media screen and (max-width: 600px) {
+      /* show bottom nav */
+      #bottom-nav { display: block; }
+
+      /* extra bottom padding so content isn't hidden behind bottom nav */
+      .content-area { padding: 4px 12px calc(var(--bottomnav-h) + 12px); }
+      .passage-box  { margin: 10px 12px 4px; font-size: 0.78rem; }
+
+      .top-bar h1   { font-size: 0.82rem; }
+      .source-badge { font-size: 0.6rem; padding: 2px 8px; max-width: 40vw; overflow: hidden; text-overflow: ellipsis; }
+
+      /* ── CARD LAYOUT  (override table display) ── */
+      table  { background: transparent; border: none; border-radius: 0; overflow: visible; }
+      thead  { display: none !important; }
+      tbody  { display: flex; flex-direction: column; gap: 8px; }
+      tr     {
+        display: flex; flex-direction: column;
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px 14px;
+        gap: 6px;
+      }
+      tr.sentence-start {
+        border-top: 2px solid rgba(96,184,245,0.35);
+        margin-top: 4px;
+      }
+      tr.active-row {
+        background: #1a2340 !important;
+        border-color: var(--accent) !important;
+        box-shadow: 0 0 0 2px rgba(249,194,60,0.45) !important;
+      }
+      /* 모바일 카드 active: 역할별 색상 명시 */
+      tr.active-row .no-cell    { color: var(--accent) !important; font-weight: 700; }
+      tr.active-row .id-cell    { color: rgba(249,194,60,0.6) !important; }
+      tr.active-row .chunk-text { color: #ff8fa3 !important; }
+      tr.active-row .meaning    { color: #7dd4f8 !important; font-weight: 500; }
+      tr.active-row .vocab-word {
+        background: rgba(62,207,174,0.18) !important;
+        color: #5ddfc0 !important;
+        border-color: rgba(62,207,174,0.5) !important;
+      }
+
+      td {
+        display: block;
+        width: 100% !important;
+        padding: 0 !important;
+        border: none !important;
+      }
+
+      /* header row inside each card: No + ID on same line */
+      td.no-cell {
+        display: inline-block !important;
+        width: auto !important;
+        background: var(--surface3);
+        padding: 1px 8px !important;
+        border-radius: 4px;
+        font-size: 0.64rem;
+        text-align: center;
+        margin-right: 6px;
+        vertical-align: middle;
+      }
+      td.id-cell {
+        display: inline-block !important;
+        width: auto !important;
+        font-size: 0.63rem;
+        vertical-align: middle;
+      }
+
+      td.chunk-cell  { width: 100% !important; margin-top: 4px; }
+      td.meaning     { width: 100% !important; font-size: 0.8rem; color: var(--blue-k); }
+      td.vocab-col   {
+        display: block !important;    /* show Key Points in card mode */
+        width: 100% !important;
+        margin-top: 2px;
+      }
+
+      .chunk-text { font-size: 0.9rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="sidebar-overlay"></div>
+
+<aside id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">Chunk Study</div>
+    <div class="sidebar-sub">통합본 · 23개 지문 · 464 chunks</div>
+  </div>
+  <nav id="tab-list"></nav>
+</aside>
+
+<main id="main">
+  <div class="top-bar">
+    <button id="menu-toggle" aria-label="메뉴 열기">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <rect y="3" width="20" height="2" rx="1" fill="currentColor"/>
+        <rect y="9" width="20" height="2" rx="1" fill="currentColor"/>
+        <rect y="15" width="20" height="2" rx="1" fill="currentColor"/>
+      </svg>
+    </button>
+    <h1>Chunk Study Tool</h1>
+    <span class="source-badge" id="current-source">—</span>
+  </div>
+  <div id="passage-container"></div>
+  <div class="content-area" id="panels-container"></div>
+</main>
+
+<nav id="bottom-nav"><div id="bottom-nav-inner"></div></nav>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════════════════════
+var GROUPS = [
+
+  /* ────────────────────────────────────────────────────
+     교과서 UNIT 1 — Don't Let Anger Be Your Boss
+  ──────────────────────────────────────────────────── */
+  {
+    label: "교과서 Unit 1",
+    tabs: [
+      {
+        id:"U1-1", label:"Where Does Adolescent Anger Come From?",
+        source:"Unit 1 — Don't Let Anger Be Your Boss",
+        passage:"Do you ever find yourself suddenly feeling angry? One moment you're fine, and the next moment you're slamming doors or rolling your eyes at your parents. Some people may think you just have a bad attitude or are getting too upset about a small problem. However, these feelings don't simply come from stress about everyday life.\n\nAs a teen, you may feel like an adult, but your brain is still growing. In your brain, there is a part that is responsible for solving problems and controlling your emotions. In your teen years, this part is still in development. The changes in your brain lead you toward independence, social engagement, and creativity. At the same time, however, you may feel confused about who you are. You may also be more sensitive to unfairness. Furthermore, your body is flowing with hormones. This significantly affects your mood. The combination of these factors intensifies your strong emotions.",
+        chunks:[
+          {id:"1-1",en:"Do you ever find yourself",ko:"당신은 ~한 자신을 발견한 적이 있나요",v:"find oneself: ~한 자신을 발견하다"},
+          {id:"1-2",en:"suddenly feeling angry?",ko:"갑자기 화가 난 것을?",v:"suddenly: 갑자기"},
+          {id:"1-3",en:"One moment you're fine,",ko:"한 순간은 괜찮다가,",v:"one moment: 한 순간"},
+          {id:"1-4",en:"and the next moment you're slamming doors",ko:"그 다음 순간에는 문을 쾅 닫고",v:"slam: 쾅 닫다"},
+          {id:"1-5",en:"or rolling your eyes at your parents.",ko:"또는 부모님께 눈을 굴리고 있습니다.",v:"roll one's eyes: 눈을 굴리다(못마땅할 때)"},
+          {id:"2-1",en:"Some people may think",ko:"어떤 사람들은 생각할 수도 있습니다",v:"may think: ~라고 생각할 수도 있다"},
+          {id:"2-2",en:"you just have a bad attitude",ko:"당신이 그냥 나쁜 태도를 가진 것이라고",v:"attitude: 태도"},
+          {id:"2-3",en:"or are getting too upset about a small problem.",ko:"또는 사소한 문제에 너무 속상해한다고.",v:"get upset: 속상해하다"},
+          {id:"3-1",en:"However, these feelings",ko:"그러나, 이러한 감정들은",v:"however: 그러나"},
+          {id:"3-2",en:"don't simply come from stress about everyday life.",ko:"단순히 일상의 스트레스에서 비롯되지 않습니다.",v:"come from: ~에서 비롯되다"},
+          {id:"4-1",en:"As a teen, you may feel like an adult,",ko:"십 대로서, 당신은 어른처럼 느낄 수 있지만,",v:"feel like: ~처럼 느끼다"},
+          {id:"4-2",en:"but your brain is still growing.",ko:"하지만 당신의 뇌는 아직 성장 중입니다.",v:"still: 아직"},
+          {id:"5-1",en:"In your brain, there is a part",ko:"당신의 뇌 안에, 부분이 있습니다",v:"there is: ~이 있다"},
+          {id:"5-2",en:"that is responsible for solving problems",ko:"문제를 해결하는 데 책임이 있는",v:"be responsible for: ~을 담당하다"},
+          {id:"5-3",en:"and controlling your emotions.",ko:"그리고 당신의 감정을 조절하는.",v:"control: 조절하다 / emotion: 감정"},
+          {id:"6-1",en:"In your teen years, this part is still in development.",ko:"십 대 시절에, 이 부분은 아직 발달 중입니다.",v:"in development: 발달 중인"},
+          {id:"7-1",en:"The changes in your brain",ko:"당신의 뇌 안의 변화들은",v:"change: 변화"},
+          {id:"7-2",en:"lead you toward independence,",ko:"당신을 독립심을 향해 이끕니다,",v:"lead A toward B: A를 B로 이끌다 / independence: 독립심"},
+          {id:"7-3",en:"social engagement, and creativity.",ko:"사회적 참여, 그리고 창의성으로.",v:"engagement: 참여 / creativity: 창의성"},
+          {id:"8-1",en:"At the same time, however, you may feel confused",ko:"하지만 동시에, 당신은 혼란스럽게 느낄 수도 있습니다",v:"at the same time: 동시에 / confused: 혼란스러운"},
+          {id:"8-2",en:"about who you are.",ko:"자신이 누구인지에 대해.",v:""},
+          {id:"9-1",en:"You may also be more sensitive to unfairness.",ko:"당신은 또한 불공평함에 더 민감해질 수도 있습니다.",v:"sensitive to: ~에 민감한 / unfairness: 불공평함"},
+          {id:"10-1",en:"Furthermore, your body is flowing with hormones.",ko:"게다가, 당신의 몸은 호르몬으로 가득합니다.",v:"furthermore: 게다가 / flow with: ~으로 가득하다"},
+          {id:"10-2",en:"This significantly affects your mood.",ko:"이것은 당신의 기분에 상당히 영향을 미칩니다.",v:"significantly: 상당히 / affect: 영향을 미치다"},
+          {id:"11-1",en:"The combination of these factors",ko:"이러한 요인들의 결합은",v:"combination: 결합 / factor: 요인"},
+          {id:"11-2",en:"intensifies your strong emotions.",ko:"당신의 강한 감정을 강화시킵니다.",v:"intensify: 강화시키다"}
+        ]
+      },
+      {
+        id:"U1-2", label:"Getting to Know Your Anger",
+        source:"Unit 1 — Don't Let Anger Be Your Boss",
+        passage:"It is natural to feel angry from time to time; it doesn't mean there is something wrong with you. Anger can sometimes be a useful tool. For example, an angry but open conversation can resolve a conflict between friends. The important thing is to manage your anger so that it does not turn into aggressive or violent behavior. This does not mean that you should stop yourself from feeling angry. Rather, you should express it in a productive way. Ask yourself some questions about your angry feelings. This can help you to better understand your anger.",
+        chunks:[
+          {id:"1-1",en:"It is natural to feel angry from time to time;",ko:"때때로 화가 나는 것은 자연스럽습니다;",v:"from time to time: 때때로 / natural: 자연스러운"},
+          {id:"1-2",en:"it doesn't mean there is something wrong with you.",ko:"그것은 당신에게 뭔가 문제가 있다는 것을 의미하지 않습니다.",v:"there is something wrong with: ~에 문제가 있다"},
+          {id:"2-1",en:"Anger can sometimes be a useful tool.",ko:"분노는 때때로 유용한 도구가 될 수 있습니다.",v:"useful: 유용한 / tool: 도구"},
+          {id:"3-1",en:"For example, an angry but open conversation",ko:"예를 들어, 화가 났지만 솔직한 대화는",v:"for example: 예를 들어 / open: 솔직한"},
+          {id:"3-2",en:"can resolve a conflict between friends.",ko:"친구 사이의 갈등을 해결할 수 있습니다.",v:"resolve: 해결하다 / conflict: 갈등"},
+          {id:"4-1",en:"The important thing is to manage your anger",ko:"중요한 것은 당신의 분노를 관리하는 것입니다",v:"manage: 관리하다 / important: 중요한"},
+          {id:"4-2",en:"so that it does not turn into aggressive or violent behavior.",ko:"그것이 공격적이거나 폭력적인 행동으로 바뀌지 않도록.",v:"turn into: ~으로 바뀌다 / aggressive: 공격적인 / violent: 폭력적인"},
+          {id:"5-1",en:"This does not mean that",ko:"이것은 ~을 의미하지 않습니다",v:"this does not mean that: 이것은 ~을 의미하지 않는다"},
+          {id:"5-2",en:"you should stop yourself from feeling angry.",ko:"당신이 화나는 감정을 억제해야 한다는 것을.",v:"stop oneself from: ~을 억제하다"},
+          {id:"6-1",en:"Rather, you should express it in a productive way.",ko:"오히려, 당신은 그것을 생산적인 방식으로 표현해야 합니다.",v:"rather: 오히려 / productive: 생산적인"},
+          {id:"7-1",en:"Ask yourself some questions about your angry feelings.",ko:"당신의 화난 감정에 대해 스스로에게 몇 가지 질문을 해보세요.",v:"ask oneself: 스스로에게 묻다"},
+          {id:"8-1",en:"This can help you to better understand your anger.",ko:"이것은 당신이 분노를 더 잘 이해하는 데 도움이 될 수 있습니다.",v:"help A to: A가 ~하는 데 도움이 되다"}
+        ]
+      },
+      {
+        id:"U1-3", label:"First Aid to Calm Yourself Down",
+        source:"Unit 1 — Don't Let Anger Be Your Boss",
+        passage:"You need to learn how to deal with anger in a socially appropriate way. Remember: anger is a feeling, but behavior is a choice. The first step is recognizing the physical signs of anger. It is possible to recognize those signs in advance. They include an increased heart rate, a flushed face, and the clenching of your fists. When these things happen, take action to reduce your anger. For example, you could try taking a break to organize your thoughts or ending a conversation before it gets too intense.",
+        chunks:[
+          {id:"1-1",en:"You need to learn how to deal with anger",ko:"당신은 분노를 다루는 방법을 배워야 합니다",v:"deal with: 다루다"},
+          {id:"1-2",en:"in a socially appropriate way.",ko:"사회적으로 적절한 방식으로.",v:"appropriate: 적절한"},
+          {id:"2-1",en:"Remember: anger is a feeling,",ko:"기억하세요: 분노는 감정이지만,",v:"feeling: 감정"},
+          {id:"2-2",en:"but behavior is a choice.",ko:"행동은 선택입니다.",v:"behavior: 행동 / choice: 선택"},
+          {id:"3-1",en:"The first step is recognizing the physical signs of anger.",ko:"첫 번째 단계는 분노의 신체적 징후를 인식하는 것입니다.",v:"recognize: 인식하다 / physical sign: 신체적 징후"},
+          {id:"4-1",en:"It is possible to recognize those signs in advance.",ko:"그 징후들을 미리 인식하는 것이 가능합니다.",v:"in advance: 미리"},
+          {id:"5-1",en:"They include an increased heart rate, a flushed face,",ko:"그것들은 빨라진 심박수, 붉어진 얼굴,",v:"increased: 증가한 / flushed: 붉어진"},
+          {id:"5-2",en:"and the clenching of your fists.",ko:"그리고 주먹을 꽉 쥐는 것을 포함합니다.",v:"clenching: 꽉 쥠 / fist: 주먹"},
+          {id:"6-1",en:"When these things happen, take action to reduce your anger.",ko:"이런 일이 일어날 때, 분노를 줄이기 위한 행동을 취하세요.",v:"take action: 행동을 취하다 / reduce: 줄이다"},
+          {id:"7-1",en:"For example, you could try taking a break",ko:"예를 들어, 잠깐 쉬어보거나",v:"take a break: 잠깐 쉬다"},
+          {id:"7-2",en:"to organize your thoughts",ko:"생각을 정리하거나",v:"organize: 정리하다 / thought: 생각"},
+          {id:"7-3",en:"or ending a conversation before it gets too intense.",ko:"대화가 너무 격해지기 전에 끝내는 것을 시도해볼 수 있습니다.",v:"intense: 격렬한, 강렬한"}
+        ]
+      },
+      {
+        id:"U1-4", label:"Finding Proper Coping Skills",
+        source:"Unit 1 — Don't Let Anger Be Your Boss",
+        passage:"In some cases, the strategies mentioned above may not be enough, so you may need to find proper coping skills for your personal situation. Without the right coping skills, you may find yourself becoming verbally or even physically aggressive. Explore various strategies to discover what is best for you, such as taking a walk, drawing a picture, or writing down things that come to your mind. You can also try to find possible solutions to a problem and then compare the advantages and disadvantages of each one. By developing problem-solving skills, you will learn that there are many ways to solve a problem without getting angry.\n\nAnger is an emotion that we all experience. By managing your anger properly, you can be the boss of your feelings, not the other way around. This is an important step in finding your true self and taking control of your life.",
+        chunks:[
+          {id:"1-1",en:"In some cases, the strategies mentioned above",ko:"어떤 경우에는, 위에서 언급된 전략들이",v:"in some cases: 어떤 경우에는 / strategy: 전략"},
+          {id:"1-2",en:"may not be enough,",ko:"충분하지 않을 수도 있어서,",v:"enough: 충분한"},
+          {id:"1-3",en:"so you may need to find proper coping skills",ko:"그래서 당신은 적절한 대처 기술을 찾아야 할 수도 있습니다",v:"proper: 적절한 / coping skill: 대처 기술"},
+          {id:"1-4",en:"for your personal situation.",ko:"당신의 개인적인 상황에 맞는.",v:"personal: 개인적인"},
+          {id:"2-1",en:"Without the right coping skills,",ko:"적절한 대처 기술 없이는,",v:"without: ~없이는"},
+          {id:"2-2",en:"you may find yourself becoming verbally or even physically aggressive.",ko:"당신은 말로 또는 심지어 신체적으로 공격적이 되는 자신을 발견할 수도 있습니다.",v:"verbally: 말로 / physically: 신체적으로"},
+          {id:"3-1",en:"Explore various strategies to discover",ko:"발견하기 위해 다양한 전략을 탐구해보세요",v:"explore: 탐구하다 / various: 다양한"},
+          {id:"3-2",en:"what is best for you,",ko:"당신에게 가장 좋은 것이 무엇인지를,",v:"what is best for: ~에게 가장 좋은 것"},
+          {id:"3-3",en:"such as taking a walk, drawing a picture,",ko:"산책하기, 그림 그리기,",v:"such as: ~와 같은"},
+          {id:"3-4",en:"or writing down things that come to your mind.",ko:"또는 마음에 떠오르는 것들을 적어두기와 같은.",v:"write down: 적어두다 / come to one's mind: 마음에 떠오르다"},
+          {id:"4-1",en:"You can also try to find possible solutions to a problem",ko:"당신은 또한 문제에 대한 가능한 해결책을 찾으려 할 수 있습니다",v:"solution: 해결책"},
+          {id:"4-2",en:"and then compare the advantages and disadvantages of each one.",ko:"그리고 나서 각각의 장점과 단점을 비교할 수 있습니다.",v:"compare: 비교하다 / advantage: 장점 / disadvantage: 단점"},
+          {id:"5-1",en:"By developing problem-solving skills,",ko:"문제 해결 능력을 개발함으로써,",v:"develop: 개발하다 / problem-solving: 문제 해결"},
+          {id:"5-2",en:"you will learn that there are many ways",ko:"당신은 많은 방법이 있다는 것을 배울 것입니다",v:""},
+          {id:"5-3",en:"to solve a problem without getting angry.",ko:"화내지 않고 문제를 해결하는.",v:"solve: 해결하다"},
+          {id:"6-1",en:"Anger is an emotion that we all experience.",ko:"분노는 우리 모두가 경험하는 감정입니다.",v:"emotion: 감정 / experience: 경험하다"},
+          {id:"7-1",en:"By managing your anger properly,",ko:"분노를 적절히 관리함으로써,",v:"manage: 관리하다 / properly: 적절히"},
+          {id:"7-2",en:"you can be the boss of your feelings,",ko:"당신은 자신의 감정의 주인이 될 수 있습니다,",v:"boss: 주인, 지배자"},
+          {id:"7-3",en:"not the other way around.",ko:"그 반대가 아니라.",v:"the other way around: 그 반대로"},
+          {id:"8-1",en:"This is an important step",ko:"이것은 중요한 단계입니다",v:"step: 단계 / important: 중요한"},
+          {id:"8-2",en:"in finding your true self and taking control of your life.",ko:"당신의 진정한 자아를 찾고 삶을 통제하는 데 있어.",v:"true self: 진정한 자아 / take control of: ~을 통제하다"}
+        ]
+      }
+    ]
+  },
+
+  /* ────────────────────────────────────────────────────
+     교과서 UNIT 2 — Turning Ideas into Reality
+  ──────────────────────────────────────────────────── */
+  {
+    label: "교과서 Unit 2",
+    tabs: [
+      {
+        id:"U2-1", label:"Turning Ideas into Reality",
+        source:"Unit 2 — Turning Ideas into Reality",
+        passage:"My grandparents sell their delicious organic jam at the local market every weekend. I went to help them last weekend. However, they had already sold all of their jam! They didn't have enough strawberries to make any more jam. That evening, I sat by the window and stared out at the empty field behind their house. Suddenly, I got an idea. The field would be the perfect place for a larger greenhouse. Then they could grow more strawberries! I immediately started searching for a way, and I found the perfect solution. I would start a crowdfunding campaign!\n\nCrowdfunding is a way of raising money for a product, company, or charity. These days, people can use crowdfunding websites to collect money. Crowdfunding is especially advantageous for individuals or small companies that can't attract big investors. If the campaign is successful, the investors receive direct rewards for their contribution.",
+        chunks:[
+          {id:"1-1",en:"My grandparents sell their delicious organic jam",ko:"나의 조부모님은 맛있는 유기농 잼을 파십니다",v:"organic: 유기농의 / jam: 잼"},
+          {id:"1-2",en:"at the local market every weekend.",ko:"매주 주말에 지역 시장에서.",v:"local market: 지역 시장"},
+          {id:"2-1",en:"However, they had already sold all of their jam!",ko:"그런데, 그분들은 이미 잼을 다 팔아버리셨습니다!",v:"already: 이미 / sell-sold-sold"},
+          {id:"2-2",en:"They didn't have enough strawberries to make any more jam.",ko:"잼을 더 만들 딸기가 충분하지 않았습니다.",v:"enough: 충분한 / strawberry: 딸기"},
+          {id:"3-1",en:"That evening, I sat by the window",ko:"그날 저녁, 나는 창가에 앉아",v:"that evening: 그날 저녁"},
+          {id:"3-2",en:"and stared out at the empty field behind their house.",ko:"그들의 집 뒤의 빈 들판을 바라보았습니다.",v:"stare out at: ~을 바라보다 / empty: 빈"},
+          {id:"4-1",en:"Suddenly, I got an idea.",ko:"갑자기, 나는 생각이 떠올랐습니다.",v:"suddenly: 갑자기 / get an idea: 생각이 떠오르다"},
+          {id:"4-2",en:"The field would be the perfect place for a larger greenhouse.",ko:"그 들판은 더 큰 온실을 위한 완벽한 장소가 될 것입니다.",v:"greenhouse: 온실 / perfect: 완벽한"},
+          {id:"4-3",en:"Then they could grow more strawberries!",ko:"그러면 그분들은 딸기를 더 키울 수 있을 것입니다!",v:"grow: 키우다, 재배하다"},
+          {id:"5-1",en:"I immediately started searching for a way,",ko:"나는 즉시 방법을 찾기 시작했고,",v:"immediately: 즉시 / search for: ~을 찾다"},
+          {id:"5-2",en:"and I found the perfect solution.",ko:"완벽한 해결책을 찾았습니다.",v:"solution: 해결책 / find-found-found"},
+          {id:"5-3",en:"I would start a crowdfunding campaign!",ko:"크라우드펀딩 캠페인을 시작하겠습니다!",v:"crowdfunding: 크라우드펀딩 / campaign: 캠페인"},
+          {id:"6-1",en:"Crowdfunding is a way of raising money",ko:"크라우드펀딩은 돈을 모으는 방법입니다",v:"raise money: 돈을 모으다"},
+          {id:"6-2",en:"for a product, company, or charity.",ko:"제품, 회사, 또는 자선 단체를 위한.",v:"charity: 자선 단체"},
+          {id:"7-1",en:"These days, people can use crowdfunding websites",ko:"요즘, 사람들은 크라우드펀딩 웹사이트를 이용할 수 있습니다",v:"these days: 요즘"},
+          {id:"7-2",en:"to collect money.",ko:"돈을 모으기 위해.",v:"collect: 모으다"},
+          {id:"8-1",en:"Crowdfunding is especially advantageous",ko:"크라우드펀딩은 특히 유리합니다",v:"especially: 특히 / advantageous: 유리한"},
+          {id:"8-2",en:"for individuals or small companies",ko:"개인이나 소규모 회사들에게",v:"individual: 개인"},
+          {id:"8-3",en:"that can't attract big investors.",ko:"큰 투자자들을 유치할 수 없는.",v:"attract: 유치하다 / investor: 투자자"},
+          {id:"9-1",en:"If the campaign is successful,",ko:"캠페인이 성공하면,",v:"successful: 성공적인"},
+          {id:"9-2",en:"the investors receive direct rewards for their contribution.",ko:"투자자들은 기여에 대한 직접적인 보상을 받습니다.",v:"reward: 보상 / contribution: 기여"}
+        ]
+      },
+      {
+        id:"U2-2", label:"Campaign Details",
+        source:"Unit 2 — Turning Ideas into Reality",
+        passage:"My grandparents were thrilled when I told them my idea. With the help of investors, we could build a large greenhouse and grow a lot more strawberries. Moreover, we could reward the investors for their help by sending them jars of organic jam! With this plan in mind, the next step was to figure out the details.\n\nBefore beginning your campaign, be sure to plan all the production details. How many products will you make? How long will it take to make the product? This planning is important because your potential investors will want to see a clear schedule. Once your plan is complete, remember to set your funding goal. It should be enough to complete the project and fulfill the rewards for the investors. Consider all the necessary costs before deciding on the amount.",
+        chunks:[
+          {id:"1-1",en:"My grandparents were thrilled",ko:"나의 조부모님은 몹시 기뻐하셨습니다",v:"thrilled: 몹시 기뻐하는, 설레는"},
+          {id:"1-2",en:"when I told them my idea.",ko:"내가 그분들께 내 아이디어를 말했을 때.",v:""},
+          {id:"2-1",en:"With the help of investors,",ko:"투자자들의 도움으로,",v:"with the help of: ~의 도움으로"},
+          {id:"2-2",en:"we could build a large greenhouse and grow a lot more strawberries.",ko:"우리는 큰 온실을 짓고 훨씬 더 많은 딸기를 재배할 수 있을 것입니다.",v:"build: 짓다 / a lot more: 훨씬 더 많은"},
+          {id:"3-1",en:"Moreover, we could reward the investors for their help",ko:"게다가, 우리는 도움에 대해 투자자들에게 보상해줄 수 있습니다",v:"moreover: 게다가 / reward: 보상하다"},
+          {id:"3-2",en:"by sending them jars of organic jam!",ko:"유기농 잼 한 병씩을 보내줌으로써!",v:"jar: 병 / by -ing: ~함으로써"},
+          {id:"4-1",en:"With this plan in mind,",ko:"이 계획을 염두에 두고,",v:"with A in mind: A를 염두에 두고"},
+          {id:"4-2",en:"the next step was to figure out the details.",ko:"다음 단계는 세부 사항을 파악하는 것이었습니다.",v:"figure out: 파악하다 / detail: 세부 사항"},
+          {id:"5-1",en:"Before beginning your campaign,",ko:"캠페인을 시작하기 전에,",v:"before -ing: ~하기 전에"},
+          {id:"5-2",en:"be sure to plan all the production details.",ko:"모든 생산 세부 사항을 꼭 계획하세요.",v:"be sure to: 꼭 ~하다 / production: 생산"},
+          {id:"6-1",en:"This planning is important",ko:"이 계획 수립은 중요합니다",v:"planning: 계획 수립"},
+          {id:"6-2",en:"because your potential investors will want to see a clear schedule.",ko:"잠재적 투자자들이 명확한 일정을 보고 싶어할 것이기 때문에.",v:"potential: 잠재적인 / schedule: 일정"},
+          {id:"7-1",en:"Once your plan is complete,",ko:"계획이 완성되면,",v:"once: 일단 ~하면 / complete: 완성된"},
+          {id:"7-2",en:"remember to set your funding goal.",ko:"자금 목표를 설정하는 것을 기억하세요.",v:"funding goal: 자금 목표 / set: 설정하다"},
+          {id:"8-1",en:"It should be enough to complete the project",ko:"그것은 프로젝트를 완료하고",v:"enough to: ~하기에 충분한"},
+          {id:"8-2",en:"and fulfill the rewards for the investors.",ko:"투자자들에 대한 보상을 이행하기에 충분해야 합니다.",v:"fulfill: 이행하다"},
+          {id:"9-1",en:"Consider all the necessary costs",ko:"모든 필요한 비용을 고려하세요",v:"consider: 고려하다 / necessary: 필요한"},
+          {id:"9-2",en:"before deciding on the amount.",ko:"금액을 결정하기 전에.",v:"decide on: ~을 결정하다 / amount: 금액"}
+        ]
+      },
+      {
+        id:"U2-3", label:"Campaign Promotion and Communication",
+        source:"Unit 2 — Turning Ideas into Reality",
+        passage:"After doing some calculations, we decided on an 8-by-12-foot greenhouse. We thought it would cost approximately $4,000. Once it was built, we could fill it with strawberry plants and expect a harvest within about four months. Then it would take a few weeks to turn the strawberries into delicious jam. We decided to set our funding goal at $5,000 to cover all the costs. Also, we planned to run the campaign for three months. I was really excited when I filled out the form to launch the campaign. In less than a week, our application was accepted and funding began!\n\nFor a successful crowdfunding campaign, promoting it is necessary. You should consider making a video. This allows investors to get to know you and learn about your product. In the video, describe your situation clearly and show your product. You also need to express how important the product is to you. Don't forget to include a direct request for support at the end. During a campaign, it is important to send investors updates every week. Through the update, the investors will be able to track the progress of the campaign.",
+        chunks:[
+          {id:"1-1",en:"After doing some calculations,",ko:"계산을 좀 한 후에,",v:"calculation: 계산 / do calculations: 계산하다"},
+          {id:"1-2",en:"we decided on an 8-by-12-foot greenhouse.",ko:"우리는 8×12피트 온실로 결정했습니다.",v:"decide on: ~으로 결정하다"},
+          {id:"2-1",en:"We thought it would cost approximately $4,000.",ko:"우리는 약 4,000달러가 들 것이라고 생각했습니다.",v:"cost: 비용이 들다 / approximately: 약, 대략"},
+          {id:"2-2",en:"Once it was built, we could fill it with strawberry plants",ko:"일단 지어지면, 우리는 그것을 딸기 식물로 채울 수 있고",v:"fill A with B: A를 B로 채우다"},
+          {id:"2-3",en:"and expect a harvest within about four months.",ko:"약 4개월 안에 수확을 기대할 수 있을 것입니다.",v:"expect: 기대하다 / harvest: 수확"},
+          {id:"3-1",en:"We decided to set our funding goal at $5,000",ko:"우리는 자금 목표를 5,000달러로 설정하기로 결정했습니다",v:"set A at B: A를 B로 설정하다"},
+          {id:"3-2",en:"to cover all the costs.",ko:"모든 비용을 충당하기 위해.",v:"cover: 충당하다 / cost: 비용"},
+          {id:"4-1",en:"I was really excited when I filled out the form",ko:"나는 양식을 작성할 때 정말 흥분되었습니다",v:"fill out: (양식을) 작성하다 / form: 양식"},
+          {id:"4-2",en:"to launch the campaign.",ko:"캠페인을 시작하기 위해.",v:"launch: 시작하다, 개시하다"},
+          {id:"4-3",en:"In less than a week, our application was accepted and funding began!",ko:"일주일도 안 되어, 우리의 신청이 수락되고 자금 모집이 시작되었습니다!",v:"application: 신청 / accepted: 수락된 / little-less-least"},
+          {id:"5-1",en:"For a successful crowdfunding campaign, promoting it is necessary.",ko:"성공적인 크라우드펀딩 캠페인을 위해서는, 홍보하는 것이 필요합니다.",v:"promote: 홍보하다 / necessary: 필요한"},
+          {id:"6-1",en:"You should consider making a video.",ko:"당신은 영상을 만드는 것을 고려해야 합니다.",v:"consider -ing: ~하는 것을 고려하다"},
+          {id:"6-2",en:"This allows investors to get to know you",ko:"이것은 투자자들이 당신을 알게 해주고",v:"allow A to: A가 ~할 수 있게 하다 / get to know: 알게 되다"},
+          {id:"6-3",en:"and learn about your product.",ko:"당신의 제품에 대해 알게 해줍니다.",v:"learn about: ~에 대해 알다"},
+          {id:"7-1",en:"In the video, describe your situation clearly and show your product.",ko:"영상에서, 당신의 상황을 명확히 설명하고 제품을 보여주세요.",v:"describe: 설명하다 / clearly: 명확히"},
+          {id:"8-1",en:"You also need to express how important the product is to you.",ko:"당신은 또한 그 제품이 당신에게 얼마나 중요한지 표현해야 합니다.",v:"express: 표현하다 / how important: 얼마나 중요한지"},
+          {id:"9-1",en:"Don't forget to include a direct request for support at the end.",ko:"끝에 지원에 대한 직접적인 요청을 포함하는 것을 잊지 마세요.",v:"include: 포함하다 / request: 요청"},
+          {id:"10-1",en:"During a campaign, it is important to send investors updates every week.",ko:"캠페인 중에, 매주 투자자들에게 업데이트를 보내는 것이 중요합니다.",v:"update: 최신 정보 / every week: 매주"},
+          {id:"10-2",en:"Through the update, the investors will be able to track the progress of the campaign.",ko:"업데이트를 통해, 투자자들은 캠페인의 진행 상황을 추적할 수 있을 것입니다.",v:"track: 추적하다 / progress: 진행 상황 / be able to: ~할 수 있다"}
+        ]
+      },
+      {
+        id:"U2-4", label:"Funding Begins!",
+        source:"Unit 2 — Turning Ideas into Reality",
+        passage:"After our application was accepted, I was eager to make a good first impression with our investors. To achieve this, I made a video about my grandparents and their jam. In the video, I highlighted how the strawberries were grown without using chemicals. I also included clips of my grandparents. In the clips, they were making the jam with all-natural ingredients. Finally, I explained where I wanted to put the new greenhouse and asked for support. After some editing, I posted the video on many social media sites. It didn't take long for word of our campaign to spread.\n\nFunding for our campaign started slowly. When the first investor committed to supporting us, I almost jumped for joy. Now, after six weeks, we have raised almost $2,500. It seems like we might make our funding goal!",
+        chunks:[
+          {id:"1-1",en:"After our application was accepted,",ko:"우리의 신청이 수락된 후,",v:"application: 신청 / accepted: 수락된"},
+          {id:"1-2",en:"I was eager to make a good first impression with our investors.",ko:"나는 투자자들에게 좋은 첫인상을 남기고 싶었습니다.",v:"eager to: ~하고 싶어하는 / first impression: 첫인상"},
+          {id:"2-1",en:"To achieve this, I made a video about my grandparents and their jam.",ko:"이것을 이루기 위해, 나는 조부모님과 잼에 관한 영상을 만들었습니다.",v:"achieve: 이루다, 달성하다"},
+          {id:"3-1",en:"In the video, I highlighted",ko:"영상에서, 나는 부각시켰습니다",v:"highlight: 부각시키다, 강조하다"},
+          {id:"3-2",en:"how the strawberries were grown without using chemicals.",ko:"딸기가 화학물질 없이 어떻게 재배되었는지를.",v:"grow: 재배하다 / chemical: 화학물질"},
+          {id:"4-1",en:"I also included clips of my grandparents.",ko:"나는 또한 조부모님의 영상 클립도 포함했습니다.",v:"include: 포함하다 / clip: 영상 클립"},
+          {id:"4-2",en:"In the clips, they were making the jam with all-natural ingredients.",ko:"클립에서, 그분들은 완전히 천연 재료로 잼을 만들고 계셨습니다.",v:"all-natural: 완전 천연의 / ingredient: 재료"},
+          {id:"5-1",en:"Finally, I explained where I wanted to put the new greenhouse",ko:"마지막으로, 나는 새 온실을 어디에 놓고 싶은지 설명했고",v:"finally: 마지막으로 / explain: 설명하다"},
+          {id:"5-2",en:"and asked for support.",ko:"도움을 요청했습니다.",v:"ask for: ~을 요청하다 / support: 도움, 지지"},
+          {id:"6-1",en:"After some editing, I posted the video on many social media sites.",ko:"약간의 편집 후, 나는 많은 소셜 미디어 사이트에 영상을 게시했습니다.",v:"editing: 편집 / post: 게시하다"},
+          {id:"6-2",en:"It didn't take long for word of our campaign to spread.",ko:"우리 캠페인에 대한 소문이 퍼지는 데 오래 걸리지 않았습니다.",v:"take long: 오래 걸리다 / word: 소문 / spread: 퍼지다"},
+          {id:"7-1",en:"Funding for our campaign started slowly.",ko:"우리 캠페인을 위한 자금 모집은 천천히 시작되었습니다.",v:"funding: 자금 모집 / slowly: 천천히"},
+          {id:"7-2",en:"When the first investor committed to supporting us,",ko:"첫 번째 투자자가 우리를 지원하기로 약속했을 때,",v:"commit to -ing: ~하기로 약속하다"},
+          {id:"7-3",en:"I almost jumped for joy.",ko:"나는 기쁨에 거의 뛸 뻔했습니다.",v:"jump for joy: 기쁨에 뛰다"},
+          {id:"8-1",en:"Now, after six weeks, we have raised almost $2,500.",ko:"이제, 6주 후, 우리는 약 2,500달러를 모았습니다.",v:"raise: (돈을) 모으다 / almost: 거의"},
+          {id:"8-2",en:"It seems like we might make our funding goal!",ko:"우리가 자금 목표를 달성할 수 있을 것 같습니다!",v:"it seems like: ~인 것 같다 / make a goal: 목표를 달성하다"}
+        ]
+      }
+    ]
+  },
+
+  /* ────────────────────────────────────────────────────
+     외부 지문 (7개)
+  ──────────────────────────────────────────────────── */
+  {
+    label: "외부 지문",
+    tabs: [
+      {
+        id:"A1", label:"In the real world", source:"The Anxious Generation",
+        passage:"In the real world, teens spend most of their time with a small group of friends. But on social media, they are dropped into a vast, competitive marketplace of images and status. For many young people, especially girls, this creates a constant state of social comparison. They are not just comparing themselves to their classmates; they are comparing their 'behind-the-scenes' life to everyone else's 'highlight reel.' This process is exhausting and breeds deep anxiety. When we replace play-based childhoods with phone-based ones, we deprive teens of the organic social experiences they need to build resilience. To reclaim our mental health, we must recognize that a screen is a poor substitute for the richness of face-to-face human connection.",
+        chunks:[
+          {id:"1-1",en:"In the real world,",ko:"현실 세계에서는,",v:"real world: 현실 세계"},
+          {id:"1-2",en:"teens spend most of their time",ko:"십 대들이 대부분의 시간을 보냅니다",v:"spend time: 시간을 보내다"},
+          {id:"1-3",en:"with a small group of friends.",ko:"소규모의 친구 집단과 함께.",v:"group of: ~의 무리"},
+          {id:"2-1",en:"But on social media,",ko:"하지만 소셜 미디어에서는,",v:"social media: SNS"},
+          {id:"2-2",en:"they are dropped into",ko:"그들은 ~에 던져집니다",v:"be dropped into: ~에 투입되다"},
+          {id:"2-3",en:"a vast, competitive marketplace",ko:"거대하고 경쟁적인 시장에",v:"vast: 거대한 / competitive: 경쟁의"},
+          {id:"2-4",en:"of images and status.",ko:"이미지와 지위의.",v:"status: 지위"},
+          {id:"3-1",en:"For many young people, especially girls,",ko:"많은 젊은이들, 특히 여학생들에게,",v:"especially: 특히"},
+          {id:"3-2",en:"this creates a constant state",ko:"이것은 지속적인 상태를 만듭니다",v:"constant: 끊임없는"},
+          {id:"3-3",en:"of social comparison.",ko:"사회적 비교의.",v:"comparison: 비교"},
+          {id:"4-1",en:"They are not just comparing themselves",ko:"그들은 단지 자신을 비교하는 것이 아닙니다",v:"not just A: 단지 A만이 아닌"},
+          {id:"4-2",en:"to their classmates;",ko:"그들의 반 친구들과;",v:"compare A to B: A를 B와 비교하다"},
+          {id:"4-3",en:"they are comparing their behind-the-scenes life",ko:"그들은 자신의 무대 뒤 삶을 비교하고 있습니다",v:"behind-the-scenes: 무대 뒤(일상)"},
+          {id:"4-4",en:"to everyone else's highlight reel.",ko:"다른 모든 사람의 하이라이트 영상과.",v:"highlight reel: 하이라이트"},
+          {id:"5-1",en:"This process is exhausting",ko:"이 과정은 진을 빠지게 하며",v:"exhausting: 소모적인"},
+          {id:"5-2",en:"and breeds deep anxiety.",ko:"깊은 불안을 낳습니다.",v:"breed: (결과를) 초래하다"},
+          {id:"6-1",en:"When we replace play-based childhoods",ko:"놀이 중심의 어린 시절을 대체할 때",v:"replace A: A를 대체하다"},
+          {id:"6-2",en:"with phone-based ones,",ko:"스마트폰 중심의 그것으로,",v:"ones = childhoods"},
+          {id:"6-3",en:"we deprive teens of",ko:"우리는 십 대들에게서 ~을 빼앗는 것입니다",v:"deprive A of B: A에게서 B를 박탈하다"},
+          {id:"6-4",en:"the organic social experiences",ko:"유기적인 사회적 경험들을",v:"organic: 유기적인, 근본적인"},
+          {id:"6-5",en:"they need to build resilience.",ko:"그들이 회복 탄력성을 기르기 위해 필요한.",v:"build resilience: 회복력을 기르다"},
+          {id:"7-1",en:"To reclaim our mental health,",ko:"우리의 정신 건강을 되찾기 위해서,",v:"reclaim: 되찾다"},
+          {id:"7-2",en:"we must recognize that a screen",ko:"우리는 화면이 ~라는 것을 인식해야 합니다",v:"recognize: 인식하다"},
+          {id:"7-3",en:"is a poor substitute",ko:"형편없는 대체물이라는 것을",v:"substitute: 대체물"},
+          {id:"7-4",en:"for the richness of face-to-face human connection.",ko:"대면적인 인간 관계의 풍요로움을 대신하기엔.",v:"face-to-face: 대면의"}
+        ]
+      },
+      {
+        id:"A2", label:"Adolescence", source:"Brainstorm: The Teenage Brain",
+        passage:"Adolescence is often misunderstood as a period of mere \"raging hormones,\" but it is actually a vital time of structural remodeling in the brain. During these years, the neural circuits that manage emotions and impulses undergo a process called \"pruning,\" where unused connections are eliminated to make the brain more efficient. However, this remodeling creates a temporary gap between the highly active emotional centers and the still-developing prefrontal cortex, which is responsible for reasoning and self-control. This \"neurobiological mismatch\" explains why teenagers often experience intense emotional reactivity and a heightened sensitivity to social exclusion. Rather than being a flaw, this period of emotional intensity serves an evolutionary purpose: it pushes young individuals to leave the safety of home, take risks, and explore new environments necessary for survival in adulthood.",
+        chunks:[
+          {id:"1-1",en:"Adolescence is often misunderstood",ko:"청소년기는 종종 오해됩니다",v:"misunderstood: 오해받는"},
+          {id:"1-2",en:"as a period of mere raging hormones,",ko:"단순한 격렬한 호르몬의 시기로",v:"mere: 단순한 / raging: 격렬한"},
+          {id:"1-3",en:"but it is actually a vital time",ko:"하지만 그것은 실제로 중요한 시기입니다",v:"vital: 매우 중요한"},
+          {id:"1-4",en:"of structural remodeling in the brain.",ko:"뇌의 구조적 재편성의.",v:"structural remodeling: 구조적 재편성"},
+          {id:"2-1",en:"During these years,",ko:"이 시기 동안,",v:"during: ~동안"},
+          {id:"2-2",en:"the neural circuits that manage emotions and impulses",ko:"감정과 충동을 관리하는 신경 회로가",v:"neural circuits: 신경 회로 / impulse: 충동"},
+          {id:"2-3",en:"undergo a process called pruning,",ko:"가지치기라고 불리는 과정을 거칩니다,",v:"undergo: 겪다 / pruning: 가지치기(제거)"},
+          {id:"2-4",en:"where unused connections are eliminated",ko:"사용되지 않는 연결들이 제거되는",v:"eliminate: 제거하다"},
+          {id:"2-5",en:"to make the brain more efficient.",ko:"뇌를 더 효율적으로 만들기 위해.",v:"efficient: 효율적인"},
+          {id:"3-1",en:"However, this remodeling creates a temporary gap",ko:"하지만, 이 재편성은 일시적인 격차를 만듭니다",v:"temporary: 일시적인 / gap: 격차"},
+          {id:"3-2",en:"between the highly active emotional centers",ko:"고도로 활성화된 감정 중추와",v:"emotional center: 감정 중추"},
+          {id:"3-3",en:"and the still-developing prefrontal cortex,",ko:"아직 발달 중인 전전두엽 피질 사이에,",v:"prefrontal cortex: 전전두엽 피질"},
+          {id:"3-4",en:"which is responsible for reasoning and self-control.",ko:"이성과 자기 통제를 담당하는.",v:"be responsible for: ~을 담당하다"},
+          {id:"4-1",en:"This neurobiological mismatch",ko:"이 신경생물학적 불일치는",v:"mismatch: 불일치"},
+          {id:"4-2",en:"explains why teenagers often experience",ko:"왜 십 대들이 종종 경험하는지를 설명합니다",v:"explain why: ~을 설명하다"},
+          {id:"4-3",en:"intense emotional reactivity",ko:"강렬한 감정적 반응과",v:"reactivity: 반응성"},
+          {id:"4-4",en:"and a heightened sensitivity to social exclusion.",ko:"사회적 배제에 대한 높아진 민감성을.",v:"heightened: 높아진 / exclusion: 배제"},
+          {id:"5-1",en:"Rather than being a flaw,",ko:"결함이기보다는,",v:"rather than: ~보다는 / flaw: 결함"},
+          {id:"5-2",en:"this period of emotional intensity",ko:"이 감정적 강렬함의 시기는",v:"intensity: 강렬함"},
+          {id:"5-3",en:"serves an evolutionary purpose:",ko:"진화적 목적을 수행합니다:",v:"evolutionary: 진화적인"},
+          {id:"5-4",en:"it pushes young individuals to leave the safety of home,",ko:"그것은 젊은 개인들이 가정의 안전을 떠나도록 밀어붙이고,",v:"push A to do: A가 ~하도록 밀어붙이다"},
+          {id:"5-5",en:"take risks, and explore new environments",ko:"위험을 감수하고, 새로운 환경을 탐색하도록",v:"take risks: 위험을 감수하다"},
+          {id:"5-6",en:"necessary for survival in adulthood.",ko:"성인기 생존에 필요한.",v:"adulthood: 성인기"}
+        ]
+      },
+      {
+        id:"A3", label:"While most people", source:"Happy Money (1)",
+        passage:"While most people believe that spending money on themselves will lead to greater happiness than spending it on others, empirical research consistently proves the opposite. This phenomenon, often referred to as \"prosocial spending,\" suggests that the act of giving triggers a powerful emotional reward. In a series of experiments, participants who were assigned to spend a small amount of money on others reported significantly higher levels of happiness than those who spent the same amount on themselves. This psychological boost occurs regardless of the specific amount spent, implying that the intention behind the gift matters more than its price tag. The \"warm glow\" derived from altruism acts as a biological signal that reinforces social cooperation. Ultimately, directing financial resources toward the well-being of others does not just benefit the recipient; it serves as a profound investment in the donor's own psychological flourishing.",
+        chunks:[
+          {id:"1-1",en:"While most people believe",ko:"대부분의 사람들은 믿지만",v:"while: ~이지만(대조)"},
+          {id:"1-2",en:"that spending money on themselves",ko:"자신에게 돈을 쓰는 것이",v:"spend money on: ~에 돈을 쓰다"},
+          {id:"1-3",en:"will lead to greater happiness",ko:"더 큰 행복으로 이어질 것이라고",v:"lead to: ~로 이어지다"},
+          {id:"1-4",en:"than spending it on others,",ko:"다른 사람들에게 쓰는 것보다,",v:"spend on others: 타인에게 쓰다"},
+          {id:"1-5",en:"empirical research consistently proves the opposite.",ko:"경험적 연구는 지속적으로 반대를 증명합니다.",v:"empirical: 경험적인 / consistently: 지속적으로"},
+          {id:"2-1",en:"This phenomenon,",ko:"이 현상은,",v:"phenomenon: 현상"},
+          {id:"2-2",en:"often referred to as prosocial spending,",ko:"종종 친사회적 지출로 불리는,",v:"refer to A as B: A를 B라고 부르다"},
+          {id:"2-3",en:"suggests that the act of giving",ko:"주는 행위가 ~을 암시합니다",v:"suggest that: ~을 시사하다"},
+          {id:"2-4",en:"triggers a powerful emotional reward.",ko:"강력한 감정적 보상을 유발한다는 것을.",v:"trigger: 유발하다 / reward: 보상"},
+          {id:"3-1",en:"In a series of experiments,",ko:"일련의 실험들에서,",v:"a series of: 일련의"},
+          {id:"3-2",en:"participants who were assigned to spend",ko:"지출하도록 배정된 참가자들은",v:"be assigned to: ~하도록 배정되다"},
+          {id:"3-3",en:"a small amount of money on others",ko:"다른 사람들에게 소액의 돈을",v:"a small amount of: 소량의"},
+          {id:"3-4",en:"reported significantly higher levels of happiness",ko:"훨씬 높은 수준의 행복을 보고했습니다",v:"significantly: 상당히"},
+          {id:"3-5",en:"than those who spent the same amount on themselves.",ko:"같은 금액을 자신에게 쓴 사람들보다.",v:"those who: ~하는 사람들"},
+          {id:"4-1",en:"This psychological boost occurs",ko:"이 심리적 향상은 발생합니다",v:"psychological boost: 심리적 향상"},
+          {id:"4-2",en:"regardless of the specific amount spent,",ko:"지출된 특정 금액에 상관없이,",v:"regardless of: ~에 상관없이"},
+          {id:"4-3",en:"implying that the intention behind the gift",ko:"선물의 이면에 있는 의도가",v:"imply: 암시하다 / intention: 의도"},
+          {id:"4-4",en:"matters more than its price tag.",ko:"가격표보다 더 중요하다는 것을.",v:"matter: 중요하다 / price tag: 가격표"},
+          {id:"5-1",en:"The warm glow derived from altruism",ko:"이타주의에서 비롯된 따뜻한 빛은",v:"altruism: 이타주의 / derive from: ~에서 비롯되다"},
+          {id:"5-2",en:"acts as a biological signal",ko:"생물학적 신호로 작용합니다",v:"act as: ~로 작용하다"},
+          {id:"5-3",en:"that reinforces social cooperation.",ko:"사회적 협력을 강화하는.",v:"reinforce: 강화하다 / cooperation: 협력"},
+          {id:"6-1",en:"Ultimately, directing financial resources",ko:"궁극적으로, 재정적 자원을 돌리는 것은",v:"ultimately: 궁극적으로 / financial: 재정적"},
+          {id:"6-2",en:"toward the well-being of others",ko:"다른 사람들의 행복을 향해",v:"well-being: 행복, 복지"},
+          {id:"6-3",en:"does not just benefit the recipient;",ko:"단지 수혜자에게만 이익이 되는 것이 아니라;",v:"recipient: 수혜자"},
+          {id:"6-4",en:"it serves as a profound investment",ko:"그것은 심오한 투자로 작용합니다",v:"profound: 심오한 / investment: 투자"},
+          {id:"6-5",en:"in the donor's own psychological flourishing.",ko:"기부자 자신의 심리적 번영에 대한.",v:"donor: 기부자 / flourishing: 번영"}
+        ]
+      },
+      {id:"A4",label:"The rise of digital",source:"Happy Money (2)",passage:"The rise of digital platforms has revolutionized the way we practice altruism, with crowdfunding emerging as a powerful tool for social change. Unlike traditional anonymous donations, crowdfunding allows donors to see the direct impact of their contributions on specific individuals or projects. This visibility enhances the sense of \"social connectivity,\" which is a crucial component of the joy of giving. When donors feel a personal connection to a cause, they experience a greater sense of agency—the belief that their actions truly make a difference. Furthermore, the collective nature of crowdfunding reinforces the idea that even small contributions can accumulate to solve complex problems. By transforming the act of giving into a shared, transparent experience, these platforms satisfy a fundamental human need for belonging and purpose. Thus, modern technology does not alienate us; rather, it amplifies our innate capacity for empathy and collective support.",chunks:[{id:"1-1",en:"The rise of digital platforms",ko:"디지털 플랫폼의 부상은",v:"rise: 부상, 성장"},{id:"1-2",en:"has revolutionized the way we practice altruism,",ko:"우리가 이타주의를 실천하는 방식을 혁신했습니다,",v:"revolutionize: 혁신하다 / altruism: 이타주의"},{id:"1-3",en:"with crowdfunding emerging as a powerful tool",ko:"크라우드펀딩이 강력한 도구로 부상하면서",v:"crowdfunding: 크라우드펀딩 / emerge: 부상하다"},{id:"1-4",en:"for social change.",ko:"사회적 변화를 위한.",v:"social change: 사회적 변화"},{id:"2-1",en:"Unlike traditional anonymous donations,",ko:"전통적인 익명 기부와 달리,",v:"anonymous: 익명의 / donation: 기부"},{id:"2-2",en:"crowdfunding allows donors to see",ko:"크라우드펀딩은 기부자들이 볼 수 있게 합니다",v:"allow A to do: A가 ~하도록 허용하다"},{id:"2-3",en:"the direct impact of their contributions",ko:"그들의 기여의 직접적인 영향을",v:"contribution: 기여, 기부금 / impact: 영향"},{id:"2-4",en:"on specific individuals or projects.",ko:"특정 개인이나 프로젝트에 대한.",v:"specific: 특정한"},{id:"3-1",en:"This visibility enhances the sense of social connectivity,",ko:"이 가시성은 사회적 연결성의 감각을 향상시킵니다,",v:"visibility: 가시성 / enhance: 향상시키다"},{id:"3-2",en:"which is a crucial component",ko:"이것은 핵심 요소입니다",v:"crucial: 핵심적인 / component: 요소"},{id:"3-3",en:"of the joy of giving.",ko:"기부의 기쁨의.",v:"joy of giving: 기부의 기쁨"},{id:"4-1",en:"When donors feel a personal connection to a cause,",ko:"기부자들이 대의에 개인적 연결을 느낄 때,",v:"cause: 대의, 명분"},{id:"4-2",en:"they experience a greater sense of agency,",ko:"그들은 더 큰 주체성을 경험합니다,",v:"agency: 주체성, 행위 능력"},{id:"4-3",en:"the belief that their actions truly make a difference.",ko:"자신의 행동이 진정으로 변화를 만든다는 믿음.",v:"make a difference: 변화를 만들다"},{id:"5-1",en:"Furthermore, the collective nature of crowdfunding",ko:"게다가, 크라우드펀딩의 집단적 특성은",v:"furthermore: 게다가 / collective: 집단적인"},{id:"5-2",en:"reinforces the idea that even small contributions",ko:"심지어 작은 기여도 ~할 수 있다는 생각을 강화합니다",v:"reinforce: 강화하다"},{id:"5-3",en:"can accumulate to solve complex problems.",ko:"복잡한 문제를 해결하기 위해 축적될 수 있다는.",v:"accumulate: 축적되다"},{id:"6-1",en:"By transforming the act of giving",ko:"기부 행위를 변환함으로써",v:"transform: 변환하다"},{id:"6-2",en:"into a shared, transparent experience,",ko:"공유되고 투명한 경험으로,",v:"transparent: 투명한"},{id:"6-3",en:"these platforms satisfy a fundamental human need",ko:"이 플랫폼들은 근본적인 인간의 욕구를 충족시킵니다",v:"satisfy: 충족시키다 / fundamental: 근본적인"},{id:"6-4",en:"for belonging and purpose.",ko:"소속감과 목적의식에 대한.",v:"belonging: 소속감 / purpose: 목적의식"},{id:"7-1",en:"Thus, modern technology does not alienate us;",ko:"따라서, 현대 기술은 우리를 소외시키지 않습니다;",v:"alienate: 소외시키다"},{id:"7-2",en:"rather, it amplifies our innate capacity",ko:"오히려, 그것은 우리의 타고난 능력을 증폭시킵니다",v:"amplify: 증폭시키다 / innate: 타고난"},{id:"7-3",en:"for empathy and collective support.",ko:"공감과 집단적 지지에 대한.",v:"empathy: 공감 / collective: 집단적인"}]},
+      {id:"A5",label:"From around 3000 BC",source:"수능 33번",passage:"From around 3000 BC, the Sumerian officials would mark their lists of goods on clay tablets. If they wanted to record five fish, they would mark five pictures of a fish. Their first great intellectual leap came from separating the number from the object they were counting. In other words, they would represent five fish with a numeral for the number five alongside a symbol for the fish. If they wanted to describe five of something else, they realized they could keep the same numeral and trade the object symbol for a cow, or a jar of oil, or whatever else they were interested in. The Sumerians had developed the idea of an emancipated number, existing in its own right and independent of whatever it is being used to count. It is easy to take the emancipated number for granted as it is so deeply set into modern thought, but to the earliest civilizations it was intellectually new and extremely powerful.",chunks:[{id:"1-1",en:"From around 3000 BC,",ko:"기원전 약 3000년경부터,",v:"from around: ~경부터"},{id:"1-2",en:"the Sumerian officials would mark",ko:"수메리아 관리들은 표시하곤 했습니다",v:"would: (과거의 습관) ~하곤 했다"},{id:"1-3",en:"their lists of goods on clay tablets.",ko:"점토판에 물건 목록을.",v:"clay tablet: 점토판"},{id:"2-1",en:"If they wanted to record five fish,",ko:"물고기 다섯 마리를 기록하고 싶으면,",v:"record: 기록하다"},{id:"2-2",en:"they would mark five pictures of a fish.",ko:"물고기 그림을 다섯 개 표시했습니다.",v:"mark: 표시하다"},{id:"3-1",en:"Their first great intellectual leap",ko:"그들의 첫 번째 위대한 지적 도약은",v:"intellectual leap: 지적 도약"},{id:"3-2",en:"came from separating the number from the object.",ko:"수를 물체에서 분리하는 데서 비롯되었습니다.",v:"separate A from B: A를 B에서 분리하다"},{id:"4-1",en:"In other words,",ko:"다시 말해서,",v:"in other words: 다시 말해서"},{id:"4-2",en:"they would represent five fish",ko:"그들은 물고기 다섯 마리를 나타냈습니다",v:"represent: 나타내다"},{id:"4-3",en:"with a numeral for the number five",ko:"숫자 5를 나타내는 기호와",v:"numeral: 숫자 기호"},{id:"4-4",en:"alongside a symbol for the fish.",ko:"물고기를 나타내는 기호와 함께.",v:"alongside: ~와 함께"},{id:"5-1",en:"If they wanted to describe five of something else,",ko:"다른 것 다섯 개를 표현하고 싶으면,",v:"describe: 표현하다, 묘사하다"},{id:"5-2",en:"they realized they could keep the same numeral",ko:"그들은 같은 수를 유지할 수 있다는 것을 깨달았습니다",v:"realize: 깨닫다 / keep: 유지하다"},{id:"5-3",en:"and trade the object symbol",ko:"그리고 물체 기호를 바꿀 수 있다는 것을",v:"trade: 교환하다, 바꾸다"},{id:"5-4",en:"for a cow, or a jar of oil,",ko:"소나 기름 한 단지로,",v:"jar of oil: 기름 한 단지"},{id:"5-5",en:"or whatever else they were interested in.",ko:"또는 그들이 관심 있는 무엇이든.",v:"whatever: 무엇이든"},{id:"6-1",en:"The Sumerians had developed the idea",ko:"수메리아인들은 개념을 발전시켰습니다",v:"develop: 발전시키다"},{id:"6-2",en:"of an emancipated number,",ko:"해방된 수의,",v:"emancipated: 해방된"},{id:"6-3",en:"existing in its own right",ko:"그 자체의 권리로 존재하며",v:"in its own right: 그 자체로"},{id:"6-4",en:"and independent of whatever it is being used to count.",ko:"그것이 세는 데 사용되는 무엇과도 독립적인.",v:"independent of: ~와 독립적인"},{id:"7-1",en:"It is easy to take the emancipated number for granted",ko:"해방된 수를 당연하게 여기기 쉽습니다",v:"take A for granted: A를 당연시하다"},{id:"7-2",en:"as it is so deeply set into modern thought,",ko:"그것이 현대 사고에 너무 깊이 박혀 있기 때문에,",v:"set into: ~에 박혀 있다"},{id:"7-3",en:"but to the earliest civilizations",ko:"하지만 가장 초기 문명들에게는",v:"civilization: 문명"},{id:"7-4",en:"it was intellectually new and extremely powerful.",ko:"그것은 지적으로 새롭고 매우 강력했습니다.",v:"intellectually: 지적으로"}]},
+      {id:"A6",label:"34. The emphasis",source:"수능 34번",passage:"The emphasis on learning from the ingroup takes little account of individuals. Amazingly, while we may dislike some of the people in our ingroup, we still copy them. Wilks, Kirby, and Nielsen studied copying behavior in the context of observing how to open a puzzle box. Ingroups and outgroups were distinguished in a minimal way, using simple color coding of wristbands. The children did not simply like all members of their ingroup; they disliked those who behaved in an antisocial fashion. Indeed, they liked these antisocial ingroup members less than the prosocial members of an outgroup. Still, their dislike did not affect their tendency to copy ingroup behavior more closely than outgroup behavior. This overimitation reveals that we are not copying in order to learn how to open a box most efficiently. We want to learn how to do it in the proper way—in other words, this will be appropriately demonstrated even by antisocial ingroup members.",chunks:[{id:"1-1",en:"The emphasis on learning from the ingroup",ko:"내집단으로부터 배우는 것에 대한 강조는",v:"emphasis on: ~에 대한 강조 / ingroup: 내집단"},{id:"1-2",en:"takes little account of individuals.",ko:"개인들을 거의 고려하지 않습니다.",v:"take account of: ~을 고려하다"},{id:"2-1",en:"Amazingly, while we may dislike",ko:"놀랍게도, 우리가 싫어할 수 있지만",v:"while: ~이지만(대조)"},{id:"2-2",en:"some of the people in our ingroup,",ko:"우리 내집단의 일부 사람들을,",v:"ingroup: 내집단"},{id:"2-3",en:"we still copy them.",ko:"우리는 여전히 그들을 모방합니다.",v:"copy: 모방하다"},{id:"3-1",en:"Wilks, Kirby, and Nielsen studied copying behavior",ko:"Wilks, Kirby, Nielsen은 모방 행동을 연구했습니다",v:"copying behavior: 모방 행동"},{id:"3-2",en:"in the context of observing how to open a puzzle box.",ko:"퍼즐 상자를 여는 방법을 관찰하는 맥락에서.",v:"in the context of: ~의 맥락에서"},{id:"4-1",en:"Ingroups and outgroups were distinguished",ko:"내집단과 외집단은 구별되었습니다",v:"outgroup: 외집단 / distinguish: 구별하다"},{id:"4-2",en:"in a minimal way,",ko:"최소한의 방식으로,",v:"minimal: 최소한의"},{id:"4-3",en:"using simple color coding of wristbands.",ko:"손목밴드의 단순한 색상 코딩을 사용하여.",v:"color coding: 색상 코딩"},{id:"5-1",en:"The children did not simply like all members of their ingroup;",ko:"아이들은 단순히 내집단의 모든 구성원을 좋아하지 않았습니다;",v:"not simply: 단순히 ~이 아닌"},{id:"5-2",en:"they disliked those who behaved in an antisocial fashion.",ko:"그들은 반사회적으로 행동한 사람들을 싫어했습니다.",v:"antisocial: 반사회적인 / fashion: 방식"},{id:"6-1",en:"Indeed, they liked these antisocial ingroup members",ko:"실제로, 그들은 이 반사회적 내집단 구성원들을",v:"indeed: 실제로, 사실"},{id:"6-2",en:"less than the prosocial members of an outgroup.",ko:"외집단의 친사회적 구성원들보다 덜 좋아했습니다.",v:"prosocial: 친사회적인"},{id:"7-1",en:"Still, their dislike did not affect",ko:"그래도, 그들의 반감은 영향을 미치지 않았습니다",v:"affect: 영향을 미치다"},{id:"7-2",en:"their tendency to copy ingroup behavior more closely",ko:"내집단 행동을 더 밀접하게 모방하는 경향에",v:"tendency to: ~하는 경향"},{id:"7-3",en:"than outgroup behavior.",ko:"외집단 행동보다.",v:"outgroup: 외집단"},{id:"8-1",en:"This overimitation reveals that",ko:"이 과잉 모방은 ~을 드러냅니다",v:"overimitation: 과잉 모방 / reveal: 드러내다"},{id:"8-2",en:"we are not copying in order to learn",ko:"우리는 배우기 위해 모방하는 것이 아닙니다",v:"in order to: ~하기 위해"},{id:"8-3",en:"how to open a box most efficiently.",ko:"상자를 가장 효율적으로 여는 방법을.",v:"efficiently: 효율적으로"},{id:"9-1",en:"We want to learn how to do it in the proper way,",ko:"우리는 그것을 올바른 방식으로 하는 법을 배우고 싶습니다,",v:"proper: 올바른, 적절한"},{id:"9-2",en:"in other words,",ko:"다시 말해서,",v:"in other words: 다시 말해서"},{id:"9-3",en:"this will be appropriately demonstrated",ko:"이것은 적절하게 시범을 보일 것입니다",v:"demonstrate: 시범을 보이다"},{id:"9-4",en:"even by antisocial ingroup members.",ko:"반사회적 내집단 구성원들에 의해서조차.",v:"even by: ~에 의해서조차"}]},
+      {id:"A7",label:"38. Thus, what we",source:"수능 38번",passage:"Thus, what we call major progress in science is not a movement from a less to a more accurate paradigm. As Kuhn proposed, our propositions about the world are embedded within paradigms, roughly a network of interrelated commitments to a particular theory, a conception of a subject matter, and methodological practices. Thus, when scientists undertake research, they do so from within a specific paradigm. Even the most exacting measurements are only sensible from within that paradigm. For example, a look into a microscope tells you nothing unless you are already informed about the nature of the instrument and what you are supposed to be looking at. Rather, it is a horizontal shift from one way of seeing the world to another. For Kuhn, the scientist with a new paradigm sees differently from the way he had seen before.",chunks:[{id:"1-1",en:"Thus, what we call major progress in science",ko:"따라서, 우리가 과학의 주요 진보라고 부르는 것은",v:"what we call: 우리가 ~라고 부르는 것"},{id:"1-2",en:"is not a movement from a less to a more accurate paradigm.",ko:"덜 정확한 패러다임에서 더 정확한 것으로의 이동이 아닙니다.",v:"paradigm: 패러다임 / accurate: 정확한"},{id:"2-1",en:"As Kuhn proposed,",ko:"쿤이 제안했듯이,",v:"propose: 제안하다"},{id:"2-2",en:"our propositions about the world",ko:"세계에 대한 우리의 명제들은",v:"proposition: 명제, 주장"},{id:"2-3",en:"are embedded within paradigms,",ko:"패러다임 내에 깊이 박혀 있습니다,",v:"be embedded within: ~내에 박혀 있다"},{id:"2-4",en:"roughly a network of interrelated commitments",ko:"대략 상호 연관된 헌신들의 네트워크로,",v:"interrelated: 상호 연관된 / commitment: 헌신"},{id:"2-5",en:"to a particular theory, a conception of a subject matter,",ko:"특정 이론, 주제에 대한 개념,",v:"conception: 개념 / subject matter: 주제"},{id:"2-6",en:"and methodological practices.",ko:"그리고 방법론적 관행들에 대한.",v:"methodological: 방법론적인"},{id:"3-1",en:"Thus, when scientists undertake research,",ko:"따라서, 과학자들이 연구에 착수할 때,",v:"undertake: 착수하다, 떠맡다"},{id:"3-2",en:"they do so from within a specific paradigm.",ko:"그들은 특정 패러다임 내에서 그렇게 합니다.",v:"from within: ~내에서"},{id:"4-1",en:"Even the most exacting measurements",ko:"가장 정밀한 측정조차도",v:"exacting: 정밀한, 엄격한"},{id:"4-2",en:"are only sensible from within that paradigm.",ko:"그 패러다임 내에서만 이해가 됩니다.",v:"sensible: 이해가 되는, 합리적인"},{id:"5-1",en:"For example, a look into a microscope",ko:"예를 들어, 현미경을 들여다보는 것은",v:"microscope: 현미경"},{id:"5-2",en:"tells you nothing",ko:"아무것도 알려주지 않습니다",v:"tell: 알려주다"},{id:"5-3",en:"unless you are already informed",ko:"당신이 이미 알고 있지 않다면",v:"be informed: 알다, 정보를 갖다"},{id:"5-4",en:"about the nature of the instrument",ko:"그 기구의 특성에 대해",v:"instrument: 기구, 도구"},{id:"5-5",en:"and what you are supposed to be looking at.",ko:"그리고 당신이 보아야 할 것에 대해.",v:"be supposed to: ~해야 하다"},{id:"6-1",en:"Rather, it is a horizontal shift",ko:"오히려, 그것은 수평적 전환입니다",v:"rather: 오히려 / horizontal: 수평적인"},{id:"6-2",en:"from one way of seeing the world to another.",ko:"하나의 세계를 보는 방식에서 다른 것으로의.",v:"way of seeing: 보는 방식"},{id:"7-1",en:"For Kuhn,",ko:"쿤에게 있어서,",v:"for: ~에게 있어서"},{id:"7-2",en:"the scientist with a new paradigm",ko:"새로운 패러다임을 가진 과학자는",v:"paradigm: 패러다임"},{id:"7-3",en:"sees differently from the way he had seen before.",ko:"이전에 보던 방식과 다르게 봅니다.",v:"see differently: 다르게 보다"}]}
+    ]
+  },
+
+  /* ────────────────────────────────────────────────────
+     추가 자료 (8개)
+  ──────────────────────────────────────────────────── */
+  {
+    label: "추가 자료",
+    tabs: [
+      {id:"B1",label:"1. It is common sense",source:"밑줄 친 어휘 추론",passage:"It is common sense that people's inner beliefs may drive their external behavior. If you're attracted to a certain person, you should be more likely to socialize with that person. If you favor a brand of toothpaste, you're more likely to buy it. Of course, our internal thoughts don't always predict our public behavior, but, overall, what we do obviously reflects what we think. But beliefs and behaviors are also related in a more remarkable way. It turns out that the arrow is as likely to point in the reverse direction. As social psychologist David Myers observes, \"If social psychology has taught us anything during the last 25 years, it is that we are likely not only to think ourselves into a way of acting but also to act ourselves into a way of thinking.\"",chunks:[{id:"1-1",en:"It is common sense",ko:"상식적으로 알려져 있습니다",v:"common sense: 상식"},{id:"1-2",en:"that people's inner beliefs",ko:"사람들의 내면의 믿음이",v:"inner: 내면의 / belief: 믿음"},{id:"1-3",en:"may drive their external behavior.",ko:"외부 행동을 유발할 수 있다는 것이.",v:"drive: 유발하다 / external: 외부의"},{id:"2-1",en:"If you're attracted to a certain person,",ko:"특정한 사람에게 끌린다면,",v:"be attracted to: ~에 끌리다"},{id:"2-2",en:"you should be more likely to socialize with that person.",ko:"그 사람과 어울릴 가능성이 더 높을 것입니다.",v:"be likely to: ~할 가능성이 있다 / socialize: 어울리다"},{id:"3-1",en:"If you favor a brand of toothpaste,",ko:"특정 치약 브랜드를 선호한다면,",v:"favor: 선호하다 / brand: 브랜드"},{id:"3-2",en:"you're more likely to buy it.",ko:"그것을 살 가능성이 더 높습니다.",v:"be likely to: ~할 가능성이 있다"},{id:"4-1",en:"Of course, our internal thoughts",ko:"물론, 우리의 내면의 생각들이",v:"internal: 내면의"},{id:"4-2",en:"don't always predict our public behavior,",ko:"항상 우리의 공적 행동을 예측하지는 않지만,",v:"predict: 예측하다 / public behavior: 공적 행동"},{id:"4-3",en:"but, overall, what we do obviously reflects what we think.",ko:"하지만, 전반적으로, 우리가 하는 것은 분명히 우리가 생각하는 것을 반영합니다.",v:"overall: 전반적으로 / reflect: 반영하다"},{id:"5-1",en:"But beliefs and behaviors are also related",ko:"하지만 믿음과 행동은 또한 연관되어 있습니다",v:"be related: 연관되다"},{id:"5-2",en:"in a more remarkable way.",ko:"더 놀라운 방식으로.",v:"remarkable: 놀라운"},{id:"6-1",en:"It turns out that the arrow",ko:"알고 보니 화살표는",v:"it turns out that: 알고 보니 ~이다"},{id:"6-2",en:"is as likely to point in the reverse direction.",ko:"반대 방향을 가리킬 가능성도 같습니다.",v:"reverse direction: 반대 방향"},{id:"7-1",en:"As social psychologist David Myers observes,",ko:"사회심리학자 David Myers가 말하듯이,",v:"observe: 말하다, 관찰하다"},{id:"7-2",en:"If social psychology has taught us anything",ko:"사회심리학이 우리에게 무언가를 가르쳐 주었다면",v:"teach A B: A에게 B를 가르치다"},{id:"7-3",en:"during the last 25 years,",ko:"지난 25년 동안,",v:"during: ~동안"},{id:"7-4",en:"it is that we are likely not only to think ourselves into a way of acting",ko:"그것은 우리가 행동 방식으로 스스로를 생각할 뿐만 아니라",v:"not only A but also B: A뿐만 아니라 B도"},{id:"7-5",en:"but also to act ourselves into a way of thinking.",ko:"생각 방식으로 스스로를 행동하게 할 가능성이 있다는 것입니다.",v:"act oneself into: 행동으로 ~의 상태가 되다"}]},
+      {id:"B2",label:"2. Most entrepreneurs",source:"빈칸 추론",passage:"Most entrepreneurs put in tremendous amounts of time and effort in creating and launching new products and services and then make the mistake of overpricing them. They have created something they care deeply about, it's theirs, and this powerful sense of ownership distorts their perception of value, which causes them to overprice their products. While many of them are quick to realize that their initial prices are too high, not all these people are happy or willing to drop their prices to make their products more attractive. And this can be a very costly mistake that may lead to the failure of their new business. When you launch a new product or service, your priority should be to get sufficient market adoption as soon as possible and you should be ready to sacrifice your initial prices and profits to achieve this aim. Once you have strong sales volumes, you can increase your prices to maximize your profits.",chunks:[{id:"1-1",en:"Most entrepreneurs put in tremendous amounts of time and effort",ko:"대부분의 기업가들은 엄청난 양의 시간과 노력을 쏟아붓습니다",v:"entrepreneur: 기업가 / tremendous: 엄청난"},{id:"1-2",en:"in creating and launching new products and services",ko:"새로운 제품과 서비스를 만들고 출시하는 데",v:"launch: 출시하다"},{id:"1-3",en:"and then make the mistake of overpricing them.",ko:"그리고 나서 그것들의 가격을 너무 높게 책정하는 실수를 합니다.",v:"overprice: 가격을 너무 높게 매기다"},{id:"2-1",en:"They have created something they care deeply about,",ko:"그들은 자신이 깊이 아끼는 무언가를 만들었고,",v:"care deeply about: ~을 깊이 아끼다"},{id:"2-2",en:"and this powerful sense of ownership",ko:"그리고 이 강력한 소유 의식이",v:"sense of ownership: 소유 의식"},{id:"2-3",en:"distorts their perception of value,",ko:"가치에 대한 그들의 인식을 왜곡합니다,",v:"distort: 왜곡하다 / perception: 인식"},{id:"2-4",en:"which causes them to overprice their products.",ko:"이것이 그들로 하여금 제품 가격을 너무 높게 매기게 합니다.",v:"cause A to B: A가 B하게 만들다"},{id:"3-1",en:"While many of them are quick to realize",ko:"그들 중 많은 이들이 빠르게 깨닫지만",v:"be quick to: 재빨리 ~하다 / realize: 깨닫다"},{id:"3-2",en:"that their initial prices are too high,",ko:"초기 가격이 너무 높다는 것을,",v:"initial: 초기의"},{id:"3-3",en:"not all these people are happy or willing to drop their prices",ko:"이들 모두가 기꺼이 가격을 낮추려고 하지는 않습니다",v:"be willing to: 기꺼이 ~하다 / drop: 낮추다"},{id:"3-4",en:"to make their products more attractive.",ko:"제품을 더 매력적으로 만들기 위해.",v:"attractive: 매력적인"},{id:"4-1",en:"And this can be a very costly mistake",ko:"그리고 이것은 매우 큰 손실을 야기하는 실수가 될 수 있습니다",v:"costly: 손실이 큰"},{id:"4-2",en:"that may lead to the failure of their new business.",ko:"새 사업의 실패로 이어질 수 있는.",v:"lead to: ~로 이어지다 / failure: 실패"},{id:"5-1",en:"When you launch a new product or service,",ko:"새 제품이나 서비스를 출시할 때,",v:"launch: 출시하다"},{id:"5-2",en:"your priority should be",ko:"당신의 우선순위는 ~이어야 합니다",v:"priority: 우선순위"},{id:"5-3",en:"to get sufficient market adoption as soon as possible",ko:"가능한 한 빨리 충분한 시장 채택을 얻는 것",v:"sufficient: 충분한 / adoption: 채택"},{id:"5-4",en:"and you should be ready to sacrifice your initial prices and profits",ko:"그리고 초기 가격과 이익을 희생할 준비가 되어 있어야 합니다",v:"sacrifice: 희생하다 / profit: 이익"},{id:"5-5",en:"to achieve this aim.",ko:"이 목표를 달성하기 위해.",v:"achieve: 달성하다 / aim: 목표"},{id:"6-1",en:"Once you have strong sales volumes,",ko:"일단 강력한 판매량을 확보하면,",v:"once: 일단 ~하면 / sales volume: 판매량"},{id:"6-2",en:"you can increase your prices to maximize your profits.",ko:"이익을 극대화하기 위해 가격을 올릴 수 있습니다.",v:"maximize: 극대화하다"}]},
+      {id:"B3",label:"3. In most respects",source:"빈칸 추론",passage:"In most respects, humans are one of a relatively small number of species that evolved a very different strategy of investing more energy to reproduce more slowly. Like apes and elephants, we mature at a leisurely pace, grow large bodies, and have few babies but devote much time and energy to raising them well. This unusual strategy succeeds because while apes and elephants produce fewer babies than mice, a larger percentage of their offspring survive to then reproduce. A house mouse can become a mother when she is just five weeks old, has four to ten pups per litter, and can have a new litter every two months over the course of her approximately twelvemonth life. However, the vast majority of her pups die young. In contrast, a chimp or elephant mother does not reproduce until she is at least twelve years old, and she gives birth to only one infant every five or six years over the next thirty or so years. About half of these offspring make it to becoming parents.",chunks:[{id:"1-1",en:"In most respects,",ko:"대부분의 면에서,",v:"in most respects: 대부분의 면에서"},{id:"1-2",en:"humans are one of a relatively small number of species",ko:"인간은 상대적으로 소수의 종 중 하나입니다",v:"species: 종"},{id:"1-3",en:"that evolved a very different strategy",ko:"매우 다른 전략을 진화시킨",v:"evolve: 진화시키다 / strategy: 전략"},{id:"1-4",en:"of investing more energy to reproduce more slowly.",ko:"더 느리게 번식하기 위해 더 많은 에너지를 투자하는.",v:"reproduce: 번식하다 / invest: 투자하다"},{id:"2-1",en:"Like apes and elephants,",ko:"유인원과 코끼리처럼,",v:"ape: 유인원"},{id:"2-2",en:"we mature at a leisurely pace,",ko:"우리는 느긋한 속도로 성숙하고,",v:"mature: 성숙하다 / leisurely: 느긋한"},{id:"2-3",en:"grow large bodies,",ko:"큰 몸집을 키우며,",v:"grow: 키우다"},{id:"2-4",en:"and have few babies but devote much time and energy to raising them well.",ko:"새끼를 적게 낳지만 그들을 잘 키우는 데 많은 시간과 에너지를 쏟습니다.",v:"devote A to B: A를 B에 쏟다"},{id:"3-1",en:"This unusual strategy succeeds",ko:"이 특이한 전략은 성공합니다",v:"unusual: 특이한 / succeed: 성공하다"},{id:"3-2",en:"because while apes and elephants produce fewer babies than mice,",ko:"왜냐하면 유인원과 코끼리가 쥐보다 더 적은 새끼를 낳지만,",v:"produce: 낳다"},{id:"3-3",en:"a larger percentage of their offspring survive to then reproduce.",ko:"더 많은 비율의 자손이 살아남아 번식하기 때문입니다.",v:"offspring: 자손 / survive: 살아남다"},{id:"4-1",en:"A house mouse can become a mother when she is just five weeks old,",ko:"집쥐는 태어난 지 불과 5주 만에 어미가 될 수 있고,",v:"house mouse: 집쥐"},{id:"4-2",en:"has four to ten pups per litter,",ko:"한 배에 4~10마리의 새끼를 낳으며,",v:"litter: 한 배에서 난 새끼"},{id:"4-3",en:"and can have a new litter every two months",ko:"두 달마다 새로운 새끼 무리를 낳을 수 있습니다",v:"every two months: 두 달마다"},{id:"4-4",en:"over the course of her approximately twelvemonth life.",ko:"약 12개월의 수명 동안.",v:"over the course of: ~동안"},{id:"5-1",en:"However, the vast majority of her pups die young.",ko:"하지만, 그 새끼들의 대다수가 어린 나이에 죽습니다.",v:"vast majority: 대다수"},{id:"5-2",en:"In contrast, a chimp or elephant mother",ko:"반면에, 침팬지나 코끼리 어미는",v:"in contrast: 반면에"},{id:"5-3",en:"does not reproduce until she is at least twelve years old,",ko:"적어도 12살이 될 때까지 번식하지 않고,",v:"at least: 적어도"},{id:"5-4",en:"and she gives birth to only one infant every five or six years",ko:"5~6년마다 한 마리의 새끼만 낳습니다",v:"give birth to: ~을 낳다 / infant: 새끼, 유아"},{id:"5-5",en:"over the next thirty or so years.",ko:"이후 약 30년 동안.",v:"or so: 약, 대략"},{id:"6-1",en:"About half of these offspring make it to becoming parents.",ko:"이 자손들의 약 절반이 부모가 되는 데까지 살아남습니다.",v:"make it to: ~까지 살아남다, 해내다"}]},
+      {id:"B4",label:"4. When scientists",source:"빈칸 추론",passage:"When scientists make an important new discovery or experimentally prove some hypothesis, they do not, in general, keep that information to themselves so that they alone can consider its meaning and derive additional theories from it. Instead, they publish their results and make their data available for inspection. This makes it possible for other scientists to reconsider their data and possibly refute their conclusions. More important, though, it makes it possible for other scientists to use that data to construct new hypotheses and perform new experiments. The assumption is that society as a whole will end up knowing more if information is spread as widely as possible, rather than being limited to a few people. In a strict sense, every scientist depends on the work of other scientists.",chunks:[{id:"1-1",en:"When scientists make an important new discovery",ko:"과학자들이 중요한 새로운 발견을 하거나",v:"discovery: 발견"},{id:"1-2",en:"or experimentally prove some hypothesis,",ko:"어떤 가설을 실험적으로 증명할 때,",v:"hypothesis: 가설 / experimentally: 실험적으로"},{id:"1-3",en:"they do not, in general, keep that information to themselves",ko:"그들은 일반적으로 그 정보를 자신들만 갖고 있지 않습니다",v:"keep to oneself: 자신만 알고 있다"},{id:"1-4",en:"so that they alone can consider its meaning",ko:"그들만이 그 의미를 고려하고",v:"so that: ~하기 위해"},{id:"1-5",en:"and derive additional theories from it.",ko:"그로부터 추가 이론을 도출할 수 있도록.",v:"derive: 도출하다"},{id:"2-1",en:"Instead, they publish their results",ko:"대신, 그들은 결과를 발표하고",v:"publish: 발표하다, 출판하다"},{id:"2-2",en:"and make their data available for inspection.",ko:"데이터를 검토할 수 있도록 공개합니다.",v:"available for: ~에 이용 가능한 / inspection: 검토"},{id:"3-1",en:"This makes it possible for other scientists to reconsider their data",ko:"이것은 다른 과학자들이 데이터를 재고할 수 있게 합니다",v:"make it possible for A to: A가 ~할 수 있게 하다"},{id:"3-2",en:"and possibly refute their conclusions.",ko:"그리고 결론을 반박할 수도 있게 합니다.",v:"refute: 반박하다 / conclusion: 결론"},{id:"4-1",en:"More important, though, it makes it possible",ko:"하지만 더 중요하게는, 그것은 가능하게 합니다",v:"more important: 더 중요하게"},{id:"4-2",en:"for other scientists to use that data",ko:"다른 과학자들이 그 데이터를 사용하여",v:""},{id:"4-3",en:"to construct new hypotheses and perform new experiments.",ko:"새로운 가설을 세우고 새로운 실험을 수행하는 것을.",v:"construct: 세우다 / perform: 수행하다"},{id:"5-1",en:"The assumption is that society as a whole",ko:"가정은 사회 전체가",v:"assumption: 가정 / as a whole: 전체로서"},{id:"5-2",en:"will end up knowing more",ko:"더 많이 알게 될 것이라는 것입니다",v:"end up: 결국 ~이 되다"},{id:"5-3",en:"if information is spread as widely as possible,",ko:"정보가 가능한 한 널리 퍼진다면,",v:"spread: 퍼뜨리다"},{id:"5-4",en:"rather than being limited to a few people.",ko:"소수의 사람들에게 제한되기보다는.",v:"rather than: ~보다는 / be limited to: ~에 제한되다"},{id:"6-1",en:"In a strict sense,",ko:"엄밀한 의미에서,",v:"in a strict sense: 엄밀한 의미에서"},{id:"6-2",en:"every scientist depends on the work of other scientists.",ko:"모든 과학자는 다른 과학자들의 연구에 의존합니다.",v:"depend on: ~에 의존하다"}]},
+      {id:"B5",label:"5. History repeats",source:"글의 순서 배열",passage:"[Intro] History, people often say, repeats itself. And looking at the historical records of the ancient civilizations, some things do seem to happen again and again. (A) If so, archaeology would be pretty boring; one thing would happen again and again. But that's not what archaeologists see. Some civilizations end suddenly, like the Aztec and Inca, conquered by invaders in the 1520s AD. (B) Civilizations expand, get overextended, and then collapse as in the cases of Rome, which went under in 476 AD, and the British Empire, which fell apart more than a thousand years later in the post-World War II era. But is this always the case? (C) Those empires never had the chance to collapse as a result of overexpansion. So in the case of civilizations, \"history repeats itself\" seems to be an oversimplification.",chunks:[{id:"I-1",en:"History, people often say, repeats itself.",ko:"역사는, 사람들이 흔히 말하듯이, 반복됩니다.",v:"repeat itself: 반복되다"},{id:"I-2",en:"And looking at the historical records of the ancient civilizations,",ko:"그리고 고대 문명의 역사적 기록을 보면,",v:"historical records: 역사적 기록"},{id:"I-3",en:"some things do seem to happen again and again.",ko:"어떤 것들은 정말 반복해서 일어나는 것처럼 보입니다.",v:"again and again: 반복해서"},{id:"A-1",en:"If so, archaeology would be pretty boring;",ko:"그렇다면, 고고학은 꽤 지루할 것입니다;",v:"archaeology: 고고학"},{id:"A-2",en:"one thing would happen again and again.",ko:"한 가지 일이 반복해서 일어날 것입니다.",v:""},{id:"A-3",en:"But that's not what archaeologists see.",ko:"하지만 그것은 고고학자들이 보는 것이 아닙니다.",v:"archaeologist: 고고학자"},{id:"A-4",en:"Some civilizations end suddenly,",ko:"일부 문명들은 갑자기 끝납니다,",v:"civilization: 문명 / suddenly: 갑자기"},{id:"A-5",en:"like the Aztec and Inca, conquered by invaders in the 1520s AD.",ko:"서기 1520년대에 침략자들에게 정복된 아즈텍과 잉카처럼.",v:"conquer: 정복하다 / invader: 침략자"},{id:"B-1",en:"Civilizations expand, get overextended, and then collapse",ko:"문명들은 확장되고, 과도하게 팽창되고, 그리고 붕괴됩니다",v:"overextended: 과도하게 팽창된 / collapse: 붕괴되다"},{id:"B-2",en:"as in the cases of Rome, which went under in 476 AD,",ko:"서기 476년에 멸망한 로마의 경우처럼,",v:"go under: 멸망하다"},{id:"B-3",en:"and the British Empire, which fell apart more than a thousand years later",ko:"그리고 천 년 이상 후에 해체된 대영제국처럼",v:"fall apart: 해체되다"},{id:"B-4",en:"in the post-World War II era.",ko:"제2차 세계대전 이후 시대에.",v:"post-: ~이후의"},{id:"B-5",en:"But is this always the case?",ko:"하지만 이것이 항상 그런 경우일까요?",v:"is this the case?: 이것이 그런 경우인가?"},{id:"C-1",en:"Those empires never had the chance to collapse",ko:"그 제국들은 붕괴될 기회조차 없었습니다",v:"have the chance to: ~할 기회가 있다"},{id:"C-2",en:"as a result of overexpansion.",ko:"과도한 팽창의 결과로.",v:"as a result of: ~의 결과로 / overexpansion: 과도한 팽창"},{id:"C-3",en:"So in the case of civilizations,",ko:"따라서 문명의 경우,",v:"in the case of: ~의 경우에"},{id:"C-4",en:"\"history repeats itself\" seems to be an oversimplification.",ko:"\"역사는 반복된다\"는 것은 지나친 단순화인 것 같습니다.",v:"oversimplification: 지나친 단순화"}]},
+      {id:"B6",label:"6. Dr. Carol Dweck",source:"글의 순서 배열",passage:"[Intro] Stanford psychology professor Dr. Carol Dweck is the internationally recognized pioneer of the concept of \"growth mindset\" as a way to continually grow, learn, and persevere in our efforts. (A) These kids end up taking on tougher things, and feel better about themselves. \"Emphasizing effort gives a child a variable that they can control,\" Dweck has explained. (B) In contrast, Dweck found, kids who are praised not for their smarts but for their effort develop what Dweck calls a \"growth mindset.\" They learn that their effort is what led to their success, and if they continue to try, over time they'll improve and achieve more things. (C) Dweck found that kids who are told they're \"smart\" actually underperform in future tasks, by choosing easier tasks to avoid evidence that they are not smart, which Dweck calls having a \"fixed mindset.\"",chunks:[{id:"I-1",en:"Stanford psychology professor Dr. Carol Dweck",ko:"스탠퍼드 심리학 교수 Carol Dweck 박사는",v:"psychology: 심리학 / professor: 교수"},{id:"I-2",en:"is the internationally recognized pioneer",ko:"국제적으로 인정받는 선구자입니다",v:"pioneer: 선구자 / recognized: 인정받는"},{id:"I-3",en:"of the concept of \"growth mindset\"",ko:"성장 마인드셋 개념의",v:"growth mindset: 성장 마인드셋"},{id:"I-4",en:"as a way to continually grow, learn, and persevere in our efforts.",ko:"우리의 노력에서 지속적으로 성장하고, 배우고, 인내하는 방법으로.",v:"persevere: 인내하다 / continually: 지속적으로"},{id:"A-1",en:"These kids end up taking on tougher things,",ko:"이 아이들은 결국 더 어려운 것들에 도전하고,",v:"end up: 결국 ~하다 / take on: 도전하다"},{id:"A-2",en:"and feel better about themselves.",ko:"그리고 자신에 대해 더 좋은 감정을 가집니다.",v:"feel better about oneself: 자신에 대해 긍정적으로 느끼다"},{id:"A-3",en:"\"Emphasizing effort gives a child a variable that they can control,\"",ko:"노력을 강조하는 것은 아이에게 통제할 수 있는 변수를 줍니다,",v:"emphasize: 강조하다 / variable: 변수"},{id:"A-4",en:"Dweck has explained.",ko:"Dweck은 설명했습니다.",v:""},{id:"B-1",en:"In contrast, Dweck found,",ko:"반면에, Dweck이 발견한 바에 따르면,",v:"in contrast: 반면에"},{id:"B-2",en:"kids who are praised not for their smarts but for their effort",ko:"똑똑함이 아닌 노력으로 칭찬받는 아이들이",v:"praise: 칭찬하다 / smarts: 똑똑함"},{id:"B-3",en:"develop what Dweck calls a \"growth mindset.\"",ko:"Dweck이 성장 마인드셋이라고 부르는 것을 발전시킵니다.",v:"develop: 발전시키다"},{id:"B-4",en:"They learn that their effort is what led to their success,",ko:"그들은 노력이 성공으로 이끈 것임을 배우고,",v:"lead to: ~로 이끌다"},{id:"B-5",en:"and if they continue to try, over time they'll improve and achieve more things.",ko:"계속 노력하면 시간이 지남에 따라 향상되고 더 많은 것을 이룰 것입니다.",v:"achieve: 이루다 / improve: 향상되다"},{id:"C-1",en:"Dweck found that kids who are told they're \"smart\"",ko:"Dweck은 자신이 '똑똑하다'는 말을 들은 아이들이",v:""},{id:"C-2",en:"actually underperform in future tasks,",ko:"실제로 미래 과제에서 저조한 성과를 낸다는 것을 발견했습니다,",v:"underperform: 저조한 성과를 내다"},{id:"C-3",en:"by choosing easier tasks to avoid evidence that they are not smart,",ko:"자신이 똑똑하지 않다는 증거를 피하기 위해 더 쉬운 과제를 선택함으로써,",v:"avoid: 피하다 / evidence: 증거"},{id:"C-4",en:"which Dweck calls having a \"fixed mindset.\"",ko:"이것을 Dweck은 고정 마인드셋을 가진 것이라고 부릅니다.",v:"fixed mindset: 고정 마인드셋"}]},
+      {id:"B7",label:"7. To monitor our surroundings",source:"문장 삽입",passage:"[Insert sentence] Partly this was the obvious convenience of being able to exit more quickly. To monitor our surroundings is to focus on what's outside of ourselves: what we see, hear, smell, feel, and perhaps even taste. But sometimes what really marks a place is something less specific — a feeling within us. (①) An interesting example emerged from a study of subway passenger behavior. (②) Researchers trying to understand why people sit where they sit or stand where they stand in subway and metro trains examined the factors that shape the way riders used and navigated that space in different situations. (③) One of their findings involved the reasons many riders like to plant themselves close to the train's doors. (④) But it was shaped partly by a more abstract sensation — the desire to avoid the sometimes uncomfortable feeling of accidentally making eye contact with seated passengers. (⑤) We can't see feelings — but they're very real, and they influence our experience of the world.",chunks:[{id:"S-1",en:"Partly this was the obvious convenience",ko:"부분적으로 이것은 명백한 편리함이었습니다",v:"partly: 부분적으로 / obvious: 명백한"},{id:"S-2",en:"of being able to exit more quickly.",ko:"더 빨리 나갈 수 있다는.",v:"exit: 나가다"},{id:"1-1",en:"To monitor our surroundings",ko:"우리 주변을 살피는 것은",v:"monitor: 살피다 / surroundings: 주변"},{id:"1-2",en:"is to focus on what's outside of ourselves:",ko:"우리 외부에 있는 것에 집중하는 것입니다:",v:"focus on: ~에 집중하다"},{id:"1-3",en:"what we see, hear, smell, feel, and perhaps even taste.",ko:"우리가 보고, 듣고, 냄새 맡고, 느끼고, 어쩌면 맛보는 것.",v:""},{id:"2-1",en:"But sometimes what really marks a place",ko:"하지만 때로는 장소를 정말로 특징짓는 것은",v:"mark: 특징짓다"},{id:"2-2",en:"is something less specific — a feeling within us.",ko:"덜 구체적인 것입니다 — 우리 내면의 감정.",v:"specific: 구체적인"},{id:"3-1",en:"An interesting example emerged",ko:"흥미로운 사례가 나타났습니다",v:"emerge: 나타나다"},{id:"3-2",en:"from a study of subway passenger behavior.",ko:"지하철 승객 행동 연구에서.",v:"passenger: 승객"},{id:"4-1",en:"Researchers trying to understand why people sit where they sit",ko:"사람들이 앉는 곳에 앉고",v:""},{id:"4-2",en:"or stand where they stand in subway and metro trains",ko:"서는 곳에 서는 이유를 이해하려는 연구자들이",v:"metro: 지하철"},{id:"4-3",en:"examined the factors that shape the way riders used and navigated that space",ko:"승객들이 그 공간을 사용하고 이동하는 방식을 형성하는 요인들을 조사했습니다",v:"navigate: 이동하다 / factor: 요인"},{id:"4-4",en:"in different situations.",ko:"다양한 상황에서.",v:""},{id:"5-1",en:"One of their findings involved the reasons",ko:"그들의 발견 중 하나는 이유를 포함했습니다",v:"finding: 발견 / involve: 포함하다"},{id:"5-2",en:"many riders like to plant themselves close to the train's doors.",ko:"많은 승객들이 열차 문 가까이에 자리 잡기를 좋아하는.",v:"plant oneself: 자리를 잡다"},{id:"6-1",en:"But it was shaped partly by a more abstract sensation —",ko:"하지만 그것은 부분적으로 더 추상적인 감각에 의해 형성되었습니다 —",v:"abstract: 추상적인 / sensation: 감각"},{id:"6-2",en:"the desire to avoid the sometimes uncomfortable feeling",ko:"때때로 불편한 감정을 피하려는 욕구",v:"desire: 욕구 / avoid: 피하다"},{id:"6-3",en:"of accidentally making eye contact with seated passengers.",ko:"착석한 승객들과 우연히 눈이 마주치는.",v:"accidentally: 우연히 / eye contact: 눈 맞춤"},{id:"7-1",en:"We can't see feelings — but they're very real,",ko:"우리는 감정을 볼 수 없습니다 — 하지만 그것들은 매우 실재합니다,",v:"real: 실재하는"},{id:"7-2",en:"and they influence our experience of the world.",ko:"그리고 그것들은 우리의 세계 경험에 영향을 미칩니다.",v:"influence: 영향을 미치다"}]},
+      {id:"B8",label:"8. We have a diving reflex",source:"문장 삽입",passage:"[Insert sentence] But if we sink just our face in a bowl of water, while the whole of the rest of our body is in the dry air, the diving reflex is triggered. We have a 'diving reflex', like other marine mammals. (①) This means that special nerve endings on our faces, around the mouth and nose, trigger this reflex only when the facial region goes under water. (②) If we are in the water, with our head out in the air, there is no diving reflex. (③) It automatically closes down the airway, reducing the risk of swallowing water, and it narrows the small airpassages in the lungs. (④) At the same time the heart rate is slowed down to half speed and blood is shunted to the vital organs, protecting them from the effects of the brief stop in breathing. (⑤) By contrast, if a chimpanzee or a gorilla found itself in water with its face below the surface, it would panic, its heart would race and it would quickly drown.",chunks:[{id:"S-1",en:"But if we sink just our face in a bowl of water,",ko:"하지만 우리가 얼굴만 물 그릇에 담그면,",v:"sink: 담그다 / bowl: 그릇"},{id:"S-2",en:"while the whole of the rest of our body is in the dry air,",ko:"몸의 나머지 전체는 건조한 공기 중에 있는 동안,",v:""},{id:"S-3",en:"the diving reflex is triggered.",ko:"잠수 반사가 유발됩니다.",v:"diving reflex: 잠수 반사 / trigger: 유발하다"},{id:"1-1",en:"We have a 'diving reflex', like other marine mammals.",ko:"우리는 다른 해양 포유류처럼 잠수 반사를 가지고 있습니다.",v:"marine mammal: 해양 포유류"},{id:"2-1",en:"This means that special nerve endings on our faces,",ko:"이것은 우리 얼굴의 특수한 신경 말단이,",v:"nerve endings: 신경 말단"},{id:"2-2",en:"around the mouth and nose,",ko:"입과 코 주변의,",v:""},{id:"2-3",en:"trigger this reflex only when the facial region goes under water.",ko:"안면 부위가 물 속으로 들어갈 때에만 이 반사를 유발한다는 것을 의미합니다.",v:"facial region: 안면 부위"},{id:"3-1",en:"If we are in the water, with our head out in the air,",ko:"우리가 물속에 있으면서, 머리는 공기 중에 있다면,",v:""},{id:"3-2",en:"there is no diving reflex.",ko:"잠수 반사가 없습니다.",v:""},{id:"4-1",en:"It automatically closes down the airway,",ko:"그것은 자동으로 기도를 닫고,",v:"automatically: 자동으로 / airway: 기도"},{id:"4-2",en:"reducing the risk of swallowing water,",ko:"물을 삼킬 위험을 줄이고,",v:"swallow: 삼키다"},{id:"4-3",en:"and it narrows the small airpassages in the lungs.",ko:"폐의 작은 기도를 좁힙니다.",v:"narrow: 좁히다 / lung: 폐"},{id:"5-1",en:"At the same time the heart rate is slowed down to half speed",ko:"동시에 심박수는 절반 속도로 느려지고",v:"heart rate: 심박수"},{id:"5-2",en:"and blood is shunted to the vital organs,",ko:"혈액은 중요한 장기들로 방향이 바뀝니다,",v:"shunt: 방향을 돌리다 / vital organ: 중요 장기"},{id:"5-3",en:"protecting them from the effects of the brief stop in breathing.",ko:"잠깐 호흡이 멈추는 영향으로부터 그것들을 보호합니다.",v:"brief: 잠깐의"},{id:"6-1",en:"By contrast, if a chimpanzee or a gorilla found itself in water",ko:"반면에, 침팬지나 고릴라가 물속에 놓인다면",v:"by contrast: 반면에"},{id:"6-2",en:"with its face below the surface,",ko:"얼굴이 수면 아래로 들어가면,",v:"surface: 수면, 표면"},{id:"6-3",en:"it would panic, its heart would race",ko:"그것은 공황 상태가 되고, 심장이 빠르게 뛰며",v:"panic: 공황 상태가 되다 / race: 빠르게 뛰다"},{id:"6-4",en:"and it would quickly drown.",ko:"빠르게 익사할 것입니다.",v:"drown: 익사하다"}]}
+    ]
+  }
+];
+
+// ═══════════════════════════════════════
+// BUILD UI
+// ═══════════════════════════════════════
+var tabListEl       = document.getElementById('tab-list');
+var passageContainerEl = document.getElementById('passage-container');
+var panelsContainerEl  = document.getElementById('panels-container');
+var currentSourceEl    = document.getElementById('current-source');
+var bottomNavInnerEl   = document.getElementById('bottom-nav-inner');
+var allTabs = [];
+
+// ── 1) Pre-calculate global No offsets ──
+// Walk all groups/tabs, count cumulative chunks BEFORE each tab
+var globalOffset = 0;  // running total before current tab
+GROUPS.forEach(function(group) {
+  group.tabs.forEach(function(tab) {
+    tab._globalStart = globalOffset + 1;        // first No in this tab
+    globalOffset += tab.chunks.length;           // advance
+    tab._globalEnd   = globalOffset;             // last No in this tab
+  });
+});
+var TOTAL_CHUNKS = globalOffset;                 // 464
+
+// ── 2) Build sidebar + panels ──
+GROUPS.forEach(function(group) {
+  // Group label in sidebar
+  var gl = document.createElement('div');
+  gl.className = 'group-label';
+  gl.textContent = group.label;
+  tabListEl.appendChild(gl);
+
+  group.tabs.forEach(function(tab) {
+    allTabs.push(tab);
+    var key = 'tab-' + tab.id;
+
+    // ── Sidebar button ──
+    var btn = document.createElement('button');
+    btn.className = 'tab-btn';
+    btn.setAttribute('data-key', key);
+    // Show No range in sidebar
+    var rangeHtml = '<span style="font-family:\'JetBrains Mono\',monospace;font-size:0.58rem;color:var(--text-muted);margin-left:2px;">'
+                  + tab._globalStart + '–' + tab._globalEnd + '</span>';
+    btn.innerHTML =
+      '<span class="tab-num">' + tab.id + '</span>' +
+      '<span style="display:flex;flex-direction:column;gap:1px;overflow:hidden;">' +
+        '<span class="tab-label">' + tab.label + '</span>' +
+        rangeHtml +
+      '</span>';
+    btn.addEventListener('click', function() { switchTab(key, tab.source); closeSidebar(); });
+    tabListEl.appendChild(btn);
+
+    // ── Bottom nav button (mobile) ──
+    var bBtn = document.createElement('button');
+    bBtn.className = 'bottom-tab';
+    bBtn.setAttribute('data-key', key);
+    bBtn.innerHTML =
+      '<span class="bt-range">' + tab._globalStart + '–' + tab._globalEnd + '</span>' +
+      '<span class="bt-label">' + tab.id + '</span>';
+    bBtn.addEventListener('click', function() { switchTab(key, tab.source); });
+    bottomNavInnerEl.appendChild(bBtn);
+
+    // ── Passage box ──
+    var pb = document.createElement('div');
+    pb.className = 'passage-box';
+    pb.setAttribute('data-key', key);
+    pb.textContent = tab.passage;
+    passageContainerEl.appendChild(pb);
+
+    // ── Table panel ──
+    var panel = document.createElement('div');
+    panel.className = 'tab-panel';
+    panel.setAttribute('data-key', key);
+
+    var table = document.createElement('table');
+    var thead = document.createElement('thead');
+    thead.innerHTML =
+      '<tr>' +
+        '<th style="width:5%">No</th>' +
+        '<th style="width:5%">ID</th>' +
+        '<th style="width:32%">English</th>' +
+        '<th style="width:27%">Korean</th>' +
+        '<th style="width:31%">Key Points</th>' +
+      '</tr>';
+    table.appendChild(thead);
+
+    var tbody = document.createElement('tbody');
+    var localIdx = 0;  // offset within this tab
+
+    tab.chunks.forEach(function(item) {
+      var globalNo = tab._globalStart + localIdx;  // ← GLOBAL sequential number
+      localIdx++;
+
+      var row = document.createElement('tr');
+      var idStr = item.id;
+      if (
+        idStr.endsWith('-1') || idStr==='I-1' || idStr==='A-1' ||
+        idStr==='B-1' || idStr==='C-1' || idStr==='S-1'
+      ) { row.classList.add('sentence-start'); }
+
+      // No cell — shows global number / total
+      var cNo = document.createElement('td');
+      cNo.className = 'no-cell';
+      // e.g.  "27 / 464"
+      cNo.innerHTML = '<span style="display:block;font-weight:700;color:var(--accent);font-size:0.68rem;">'
+                    + globalNo + '</span>'
+                    + '<span style="display:block;font-size:0.55rem;color:var(--text-muted);letter-spacing:0;">'
+                    + '/ ' + TOTAL_CHUNKS + '</span>';
+
+      // ID cell
+      var c1 = document.createElement('td');
+      c1.className = 'id-cell';
+      c1.textContent = idStr;
+
+      // English chunk cell
+      var c2 = document.createElement('td');
+      c2.className = 'chunk-cell';
+      var chunkDiv = document.createElement('div');
+      chunkDiv.className = 'chunk-text';
+      chunkDiv.setAttribute('data-speak', item.en);
+      var textNode = document.createTextNode(item.en + ' ');
+      var audioBtn = document.createElement('button');
+      audioBtn.className = 'audio-btn';
+      audioBtn.textContent = '▶';
+      chunkDiv.appendChild(textNode);
+      chunkDiv.appendChild(audioBtn);
+      chunkDiv.addEventListener('click', function() {
+        speak(this.getAttribute('data-speak'), this.closest('tr'));
+      });
+      c2.appendChild(chunkDiv);
+
+      // Korean cell
+      var c3 = document.createElement('td');
+      c3.className = 'meaning';
+      c3.textContent = item.ko;
+
+      // Key Points cell
+      var c4 = document.createElement('td');
+      c4.className = 'vocab-col';
+      if (item.v && item.v.trim()) {
+        var vocabItem = document.createElement('span');
+        vocabItem.className = 'vocab-item';
+        var entries = item.v.split(' / ');
+        entries.forEach(function(entry, idx) {
+          entry = entry.trim();
+          if (!entry) return;
+          var colonIdx = entry.indexOf(':');
+          var word    = colonIdx > -1 ? entry.substring(0, colonIdx).trim() : entry;
+          var meaning = colonIdx > -1 ? entry.substring(colonIdx+1).trim() : '';
+          var wordSpan = document.createElement('span');
+          wordSpan.className = 'vocab-word';
+          wordSpan.textContent = word + (meaning ? ': '+meaning : '');
+          wordSpan.setAttribute('data-word', word);
+          wordSpan.title = '클릭하여 발음 듣기';
+          wordSpan.addEventListener('click', function(e) {
+            e.stopPropagation();
+            speakWord(this);
+          });
+          vocabItem.appendChild(wordSpan);
+          if (idx < entries.length-1) {
+            var sep = document.createElement('span');
+            sep.className = 'vocab-sep';
+            sep.textContent = '/';
+            vocabItem.appendChild(sep);
+          }
+        });
+        c4.appendChild(vocabItem);
+      } else {
+        var empty = document.createElement('span');
+        empty.className = 'empty-vocab';
+        empty.textContent = '—';
+        c4.appendChild(empty);
+      }
+
+      row.appendChild(cNo);
+      row.appendChild(c1);
+      row.appendChild(c2);
+      row.appendChild(c3);
+      row.appendChild(c4);
+      tbody.appendChild(row);
+    });
+
+    table.appendChild(tbody);
+    panel.appendChild(table);
+
+    var footer = document.createElement('div');
+    footer.className = 'panel-footer';
+    footer.textContent = tab.source
+      + ' · No ' + tab._globalStart + ' – ' + tab._globalEnd
+      + ' (' + tab.chunks.length + ' chunks)';
+    panel.appendChild(footer);
+    panelsContainerEl.appendChild(panel);
+  });
+});
+
+// ═══════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════
+function switchTab(key, source) {
+  document.querySelectorAll('.tab-btn').forEach(function(b) {
+    b.classList.toggle('active', b.getAttribute('data-key') === key);
+  });
+  document.querySelectorAll('.bottom-tab').forEach(function(b) {
+    b.classList.toggle('active', b.getAttribute('data-key') === key);
+  });
+  document.querySelectorAll('.passage-box').forEach(function(pb) {
+    pb.classList.toggle('visible', pb.getAttribute('data-key') === key);
+  });
+  document.querySelectorAll('.tab-panel').forEach(function(p) {
+    p.classList.toggle('visible', p.getAttribute('data-key') === key);
+  });
+  currentSourceEl.textContent = source;
+  window.speechSynthesis.cancel();
+  // scroll content to top
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── Hamburger / sidebar open-close ──
+var sidebar     = document.getElementById('sidebar');
+var overlay     = document.getElementById('sidebar-overlay');
+var menuToggle  = document.getElementById('menu-toggle');
+
+function openSidebar()  { sidebar.classList.add('open'); overlay.classList.add('on'); }
+function closeSidebar() { sidebar.classList.remove('open'); overlay.classList.remove('on'); }
+
+menuToggle.addEventListener('click', function() {
+  sidebar.classList.contains('open') ? closeSidebar() : openSidebar();
+});
+overlay.addEventListener('click', closeSidebar);
+
+// ═══════════════════════════════════════
+// SPEECH
+// ═══════════════════════════════════════
+function speak(text, rowEl) {
+  document.querySelectorAll('tr.active-row').forEach(function(tr) { tr.classList.remove('active-row'); });
+  rowEl.classList.add('active-row');
+  window.speechSynthesis.cancel();
+  var utt = new SpeechSynthesisUtterance(text);
+  utt.lang = 'en-US';
+  utt.pitch = 1.05;
+  utt.rate = 0.88;
+  window.speechSynthesis.speak(utt);
+}
+
+function speakWord(el) {
+  var word = el.getAttribute('data-word');
+  window.speechSynthesis.cancel();
+  document.querySelectorAll('.vocab-word.speaking').forEach(function(w) { w.classList.remove('speaking'); });
+  el.classList.add('speaking');
+  var utt = new SpeechSynthesisUtterance(word);
+  utt.lang = 'en-US';
+  utt.pitch = 1.05;
+  utt.rate = 0.78;
+  utt.onend = function() { el.classList.remove('speaking'); };
+  window.speechSynthesis.speak(utt);
+}
+
+// Init
+switchTab('tab-U1-1', allTabs[0].source);
+</script>
+</body>
+</html>
